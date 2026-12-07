@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel | Celeiro de Magé Atacadão</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f4f4; }
+
+    .topo {
+      background: #111; color: #FFCC00;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 24px; border-bottom: 6px solid #E30613;
+    }
+    .logo-topo { height: 48px; background: #fff; border-radius: 6px; padding: 4px; }
+    .usuario { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+    .btn, .btn-sair, .btn-pequeno {
+      background: #E30613; color: #fff; border: 2px solid #111;
+      border-radius: 6px; padding: 8px 16px; cursor: pointer; font-weight: bold;
+    }
+    .btn-sair { border-color: #FFCC00; }
+    .btn-pequeno { padding: 4px 10px; font-size: 13px; }
+    .btn:hover, .btn-sair:hover, .btn-pequeno:hover { background: #b8050f; }
+
+    .conteudo-geral { display: flex; min-height: calc(100vh - 80px); }
+
+    .menu {
+      width: 220px; background: #FFCC00; border-right: 3px solid #111;
+      display: flex; flex-direction: column; padding: 12px 0;
+    }
+    .menu a {
+      padding: 12px 20px; color: #111; text-decoration: none; font-weight: bold;
+      border-left: 6px solid transparent; cursor: pointer;
+    }
+    .menu a:hover { background: #e6b800; }
+    .menu a.ativo { border-left-color: #E30613; background: #111; color: #FFCC00; }
+
+    .principal { flex: 1; padding: 28px; overflow-x: auto; }
+    .principal h1 { margin: 0 0 20px; color: #111; }
+    .oculto { display: none; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .card {
+      background: #fff; border: 3px solid #111; border-radius: 12px;
+      box-shadow: 6px 6px 0 #111; padding: 18px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 15px; }
+    .card .valor { font-size: 28px; font-weight: bold; margin: 0 0 6px; color: #E30613; }
+    .card small { color: #555; }
+
+    .caixa {
+      background: #fff; border: 3px solid #111; border-radius: 12px;
+      box-shadow: 6px 6px 0 #111; padding: 20px; margin-bottom: 24px;
+    }
+    .caixa h2 { margin: 0 0 6px; font-size: 18px; }
+    .caixa h4 { margin: 18px 0 8px; font-size: 14px; color: #E30613; text-transform: uppercase; }
+    .ajuda { font-size: 12px; color: #555; margin: 0 0 10px; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grade label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .grade input, .grade select, .grade textarea {
+      padding: 8px; border: 2px solid #111; border-radius: 6px; font-size: 14px; font-family: inherit;
+    }
+    .grade textarea { resize: vertical; min-height: 60px; }
+    .campo-largo { grid-column: 1 / -1; }
+
+    .acoes { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+    .msg { font-size: 14px; font-weight: bold; }
+    .msg.erro { color: #E30613; }
+    .msg.sucesso { color: #111; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
+    th, td { border: 1px solid #111; padding: 8px; text-align: left; }
+    th { background: #111; color: #FFCC00; }
+    tr:nth-child(even) td { background: #fdf6dc; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <img src="img/logo.png" alt="Celeiro de Magé Atacadão" class="logo-topo">
+    <div class="usuario">
+      <span id="nome-usuario"></span>
+      <button id="sair" class="btn-sair">Sair</button>
+    </div>
+  </header>
+
+  <div class="conteudo-geral">
+    <nav class="menu" id="menu"></nav>
+
+    <main class="principal">
+      <!-- Início -->
+      <section id="secao-inicio">
+        <h1 id="saudacao">Carregando...</h1>
+        <section class="cards" id="cards"></section>
+      </section>
+
+      <!-- Clientes -->
+      <section id="secao-clientes" class="oculto">
+        <h1>Clientes</h1>
+
+        <div class="caixa">
+          <h2>Cadastrar cliente</h2>
+          <p class="ajuda">Campos com * são obrigatórios.</p>
+          <form id="form-cliente">
+            <h4>Dados da empresa</h4>
+            <div class="grade">
+              <label>Razão social *<input type="text" id="c-razao" required></label>
+              <label>Nome fantasia<input type="text" id="c-fantasia"></label>
+              <label>CPF ou CNPJ<input type="text" id="c-documento"></label>
+              <label>Inscrição estadual<input type="text" id="c-ie"></label>
+            </div>
+
+            <h4>Contato</h4>
+            <div class="grade">
+              <label>Nome do responsável<input type="text" id="c-contato"></label>
+              <label>Telefone principal / WhatsApp *<input type="text" id="c-telefone" required></label>
+              <label>Telefone secundário<input type="text" id="c-telefone2"></label>
+              <label>E-mail<input type="email" id="c-email"></label>
+            </div>
+
+            <h4>Endereço de entrega</h4>
+            <div class="grade">
+              <label>CEP<input type="text" id="c-cep"></label>
+              <label class="campo-largo">Logradouro (rua, avenida) *<input type="text" id="c-logradouro" required></label>
+              <label>Número<input type="text" id="c-numero"></label>
+              <label>Complemento<input type="text" id="c-complemento"></label>
+              <label>Bairro<input type="text" id="c-bairro"></label>
+              <label>Cidade<input type="text" id="c-cidade"></label>
+              <label class="campo-largo">Ponto de referência<input type="text" id="c-referencia"></label>
+            </div>
+
+            <h4>Entrega</h4>
+            <div class="grade">
+              <label>Rota
+                <select id="c-rota">
+                  <option value="">Selecione</option>
+                  <option>Magé</option>
+                  <option>Caxias</option>
+                  <option>Mauá</option>
+                  <option>São Gonçalo</option>
+                  <option>Piabetá</option>
+                  <option>Outra</option>
+                </select>
+              </label>
+              <label>Horário de recebimento<input type="text" id="c-horario" placeholder="Ex.: 08h às 12h"></label>
+              <label class="campo-largo">Observações<textarea id="c-observacoes"></textarea></label>
+            </div>
+
+            <div class="acoes">
+              <button type="submit" class="btn">Cadastrar cliente</button>
+              <span id="msg-cliente" class="msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="caixa">
+          <h2>Lista de clientes</h2>
+          <div id="lista-clientes">Carregando...</div>
+        </div>
+      </section>
+
+      <!-- Produtos -->
+      <section id="secao-produtos" class="oculto">
+        <h1>Produtos</h1>
+
+        <div class="caixa">
+          <h2>Cadastrar produto</h2>
+          <p class="ajuda">O estoque inicial entra pela tela de estoque, para ficar registrado. Campos com * são obrigatórios.</p>
+          <form id="form-produto">
+            <div class="grade">
+              <label>Descrição *<input type="text" id="p-descricao" required></label>
+              <label>Código interno<input type="text" id="p-codigo"></label>
+              <label>Código de barras (EAN)<input type="text" id="p-ean"></label>
+              <label>Grupo<input type="text" id="p-grupo"></label>
+              <label>Unidade
+                <select id="p-unidade">
+                  <option value="">Selecione</option>
+                  <option>UN</option>
+                  <option>KG</option>
+                  <option>SC</option>
+                  <option>FD</option>
+                  <option>PCT</option>
+                  <option>CX</option>
+                  <option>PC</option>
+                  <option>L</option>
+                </select>
+              </label>
+              <label>Preço de venda (R$)<input type="text" id="p-preco" placeholder="0,00"></label>
+              <label id="campo-custo" class="oculto">Custo (R$)<input type="text" id="p-custo" placeholder="0,00"></label>
+            </div>
+            <div class="acoes">
+              <button type="submit" class="btn">Cadastrar produto</button>
+              <span id="msg-produto" class="msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="caixa">
+          <h2>Lista de produtos</h2>
+          <div id="lista-produtos">Carregando...</div>
+        </div>
+      </section>
+
+      <!-- Estoque -->
+      <section id="secao-estoque" class="oculto">
+        <h1>Estoque</h1>
+
+        <div class="caixa">
+          <h2>Movimentar estoque</h2>
+          <p class="ajuda">Entrada soma ao saldo, saída subtrai. Ajuste de contagem troca o saldo pela quantidade contada e exige motivo.</p>
+          <form id="form-estoque">
+            <div class="grade">
+              <label>Produto *
+                <select id="e-produto" required></select>
+              </label>
+              <label>Tipo *
+                <select id="e-tipo" required>
+                  <option value="entrada">Entrada</option>
+                  <option value="saida">Saída</option>
+                  <option value="ajuste">Ajuste de contagem</option>
+                </select>
+              </label>
+              <label>Quantidade *<input type="text" id="e-quantidade" required placeholder="Ex.: 10"></label>
+              <label class="campo-largo">Motivo<input type="text" id="e-motivo" placeholder="Obrigatório no ajuste de contagem"></label>
+            </div>
+            <div class="acoes">
+              <button type="submit" class="btn">Registrar</button>
+              <span id="msg-estoque" class="msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="caixa">
+          <h2>Saldos</h2>
+          <div id="lista-estoque">Carregando...</div>
+        </div>
+
+        <div class="caixa">
+          <h2>Histórico de movimentações</h2>
+          <div id="lista-historico">Carregando...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+    const token = localStorage.getItem('celeiro_token');
+    let perfilAtual = null;
+
+    const MENUS = {
+      admin: ['Início', 'Clientes', 'Produtos', 'Estoque', 'Pedidos', 'Financeiro', 'Notas fiscais', 'Usuários', 'Relatórios'],
+      vendedor: ['Início', 'Clientes', 'Produtos e preços', 'Estoque', 'Pedidos', 'Notas de entrada', 'Relatórios'],
+      cliente: ['Início', 'Comprar', 'Meus pedidos', 'Minha conta'],
+    };
+
+    const CARDS = {
+      admin: ['Vendas do dia', 'Pedidos em aberto', 'Estoque baixo', 'Clientes cadastrados'],
+      vendedor: ['Meus pedidos hoje', 'Clientes da carteira', 'Estoque baixo'],
+      cliente: ['Último pedido', 'Pedidos em andamento'],
+    };
+
+    const TIPOS = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste', exclusao: 'Exclusão' };
+
+    function esc(valor) {
+      return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      }[c]));
+    }
+
+    function sair() {
+      localStorage.removeItem('celeiro_token');
+      window.location.href = 'login.html';
+    }
+
+    async function api(caminho, opcoes = {}) {
+      const resposta = await fetch(API + caminho, {
+        ...opcoes,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + token,
+        },
+      });
+      const corpo = await resposta.json().catch(() => ({}));
+      return { ok: resposta.ok, corpo };
+    }
+
+    function mostrarSecao(nome) {
+      ['inicio', 'clientes', 'produtos', 'estoque'].forEach((s) => {
+        document.getElementById('secao-' + s).classList.toggle('oculto', nome !== s);
+      });
+      if (nome === 'clientes') carregarClientes();
+      if (nome === 'produtos') carregarProdutos();
+      if (nome === 'estoque') carregarEstoque();
+    }
+
+    // ---------- Clientes ----------
+
+    async function carregarClientes() {
+      const lista = document.getElementById('lista-clientes');
+      const { ok, corpo } = await api('/clientes');
+
+      if (!ok) {
+        lista.textContent = corpo.erro || 'Não foi possível carregar os clientes.';
+        return;
+      }
+      if (corpo.length === 0) {
+        lista.textContent = 'Nenhum cliente cadastrado ainda.';
+        return;
+      }
+
+      const linhas = corpo.map((c) => `
+        <tr>
+          <td>${esc(c.razao_social)}</td>
+          <td>${esc(c.documento)}</td>
+          <td>${esc(c.telefone)}</td>
+          <td>${esc(c.logradouro)}${c.numero ? ', ' + esc(c.numero) : ''} — ${esc(c.bairro)}</td>
+          <td>${esc(c.rota)}</td>
+          <td>${esc(c.nome_vendedor || 'Sem vendedor')}</td>
+        </tr>`).join('');
+
+      lista.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Razão social</th><th>CPF/CNPJ</th><th>Telefone</th><th>Endereço</th><th>Rota</th><th>Vendedor</th></tr>
+          </thead>
+          <tbody>${linhas}</tbody>
+        </table>`;
+    }
+
+    document.getElementById('form-cliente').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const msg = document.getElementById('msg-cliente');
+      msg.textContent = 'Salvando...';
+      msg.className = 'msg';
+
+      const { ok, corpo } = await api('/clientes', {
+        method: 'POST',
+        body: JSON.stringify({
+          razao_social: document.getElementById('c-razao').value,
+          nome_fantasia: document.getElementById('c-fantasia').value,
+          documento: document.getElementById('c-documento').value,
+          inscricao_estadual: document.getElementById('c-ie').value,
+          nome_contato: document.getElementById('c-contato').value,
+          telefone: document.getElementById('c-telefone').value,
+          telefone_secundario: document.getElementById('c-telefone2').value,
+          email: document.getElementById('c-email').value,
+          cep: document.getElementById('c-cep').value,
+          logradouro: document.getElementById('c-logradouro').value,
+          numero: document.getElementById('c-numero').value,
+          complemento: document.getElementById('c-complemento').value,
+          bairro: document.getElementById('c-bairro').value,
+          cidade: document.getElementById('c-cidade').value,
+          ponto_referencia: document.getElementById('c-referencia').value,
+          rota: document.getElementById('c-rota').value,
+          horario_recebimento: document.getElementById('c-horario').value,
+          observacoes: document.getElementById('c-observacoes').value,
+        }),
+      });
+
+      if (!ok) {
+        msg.textContent = corpo.erro || 'Não foi possível cadastrar.';
+        msg.className = 'msg erro';
+        return;
+      }
+
+      event.target.reset();
+      msg.textContent = corpo.mensagem;
+      msg.className = 'msg sucesso';
+      carregarClientes();
+    });
+
+    // ---------- Produtos ----------
+
+    async function carregarProdutos() {
+      const lista = document.getElementById('lista-produtos');
+      const { ok, corpo } = await api('/produtos');
+
+      if (!ok) {
+        lista.textContent = corpo.erro || 'Não foi possível carregar os produtos.';
+        return;
+      }
+      if (corpo.length === 0) {
+        lista.textContent = 'Nenhum produto cadastrado ainda.';
+        return;
+      }
+
+      const mostraCusto = perfilAtual === 'admin';
+      const cabecalhoCusto = mostraCusto ? '<th>Custo</th>' : '';
+
+      const linhas = corpo.map((p) => `
+        <tr>
+          <td>${esc(p.codigo)}</td>
+          <td>${esc(p.ean)}</td>
+          <td>${esc(p.descricao)}</td>
+          <td>${esc(p.unidade)}</td>
+          ${mostraCusto ? `<td>${p.custo != null ? 'R$ ' + Number(p.custo).toFixed(2) : ''}</td>` : ''}
+          <td>${p.preco != null ? 'R$ ' + Number(p.preco).toFixed(2) : ''}</td>
+          <td>${esc(p.saldo)}</td>
+        </tr>`).join('');
+
+      lista.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Código</th><th>EAN</th><th>Descrição</th><th>Unidade</th>${cabecalhoCusto}<th>Preço</th><th>Saldo</th></tr>
+          </thead>
+          <tbody>${linhas}</tbody>
+        </table>`;
+    }
+
+    document.getElementById('form-produto').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const msg = document.getElementById('msg-produto');
+      msg.textContent = 'Salvando...';
+      msg.className = 'msg';
+
+      const { ok, corpo } = await api('/produtos', {
+        method: 'POST',
+        body: JSON.stringify({
+          descricao: document.getElementById('p-descricao').value,
+          codigo: document.getElementById('p-codigo').value,
+          ean: document.getElementById('p-ean').value,
+          grupo: document.getElementById('p-grupo').value,
+          unidade: document.getElementById('p-unidade').value,
+          preco: document.getElementById('p-preco').value,
+          custo: document.getElementById('p-custo').value,
+        }),
+      });
+
+      if (!ok) {
+        msg.textContent = corpo.erro || 'Não foi possível cadastrar.';
+        msg.className = 'msg erro';
+        return;
+      }
+
+      event.target.reset();
+      msg.textContent = corpo.mensagem;
+      msg.className = 'msg sucesso';
+      carregarProdutos();
+    });
+
+    // ---------- Estoque ----------
+
+    async function carregarEstoque() {
+      const { ok, corpo: produtos } = await api('/produtos');
+      const lista = document.getElementById('lista-estoque');
+
+      if (!ok) {
+        lista.textContent = produtos.erro || 'Não foi possível carregar o estoque.';
+        return;
+      }
+
+      const select = document.getElementById('e-produto');
+      select.innerHTML = '<option value="">Selecione um produto</option>' +
+        produtos.map((p) => `<option value="${p.id}">${esc(p.descricao)}</option>`).join('');
+
+      if (produtos.length === 0) {
+        lista.textContent = 'Nenhum produto cadastrado ainda.';
+      } else {
+        const linhas = produtos.map((p) => `
+          <tr>
+            <td>${esc(p.codigo)}</td>
+            <td>${esc(p.descricao)}</td>
+            <td>${esc(p.unidade)}</td>
+            <td><strong>${Number(p.saldo).toLocaleString('pt-BR')}</strong></td>
+            <td><button class="btn-pequeno" data-excluir="${p.id}" data-nome="${esc(p.descricao)}">Excluir</button></td>
+          </tr>`).join('');
+
+        lista.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>Código</th><th>Descrição</th><th>Unidade</th><th>Saldo</th><th>Ação</th></tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>`;
+      }
+
+      carregarHistorico();
+    }
+
+    async function carregarHistorico() {
+      const lista = document.getElementById('lista-historico');
+      const { ok, corpo } = await api('/movimentacoes');
+
+      if (!ok) {
+        lista.textContent = corpo.erro || 'Não foi possível carregar o histórico.';
+        return;
+      }
+      if (corpo.length === 0) {
+        lista.textContent = 'Nenhuma movimentação registrada ainda.';
+        return;
+      }
+
+      const linhas = corpo.map((m) => `
+        <tr>
+          <td>${esc(new Date(m.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))}</td>
+          <td>${esc(m.produto_descricao)}</td>
+          <td>${esc(TIPOS[m.tipo] || m.tipo)}</td>
+          <td>${Number(m.quantidade).toLocaleString('pt-BR')}</td>
+          <td>${Number(m.saldo_anterior).toLocaleString('pt-BR')}</td>
+          <td>${Number(m.saldo_posterior).toLocaleString('pt-BR')}</td>
+          <td>${esc(m.motivo)}</td>
+          <td>${esc(m.usuario)}</td>
+        </tr>`).join('');
+
+      lista.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Antes</th><th>Depois</th><th>Motivo</th><th>Usuário</th></tr>
+          </thead>
+          <tbody>${linhas}</tbody>
+        </table>`;
+    }
+
+    document.getElementById('form-estoque').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const msg = document.getElementById('msg-estoque');
+      msg.textContent = 'Registrando...';
+      msg.className = 'msg';
+
+      const { ok, corpo } = await api('/estoque/movimentar', {
+        method: 'POST',
+        body: JSON.stringify({
+          produto_id: document.getElementById('e-produto').value,
+          tipo: document.getElementById('e-tipo').value,
+          quantidade: document.getElementById('e-quantidade').value,
+          motivo: document.getElementById('e-motivo').value,
+        }),
+      });
+
+      if (!ok) {
+        msg.textContent = corpo.erro || 'Não foi possível registrar.';
+        msg.className = 'msg erro';
+        return;
+      }
+
+      event.target.reset();
+      msg.textContent = `${corpo.mensagem} Saldo atual: ${corpo.saldo}`;
+      msg.className = 'msg sucesso';
+      carregarEstoque();
+    });
+
+    // Botão Excluir na lista de saldos: pede o motivo antes de excluir
+    document.getElementById('lista-estoque').addEventListener('click', async (event) => {
+      const botao = event.target.closest('[data-excluir]');
+      if (!botao) return;
+
+      const id = botao.dataset.excluir;
+      const nome = botao.dataset.nome;
+      const msg = document.getElementById('msg-estoque');
+      const motivo = prompt(`Motivo para excluir "${nome}":`);
+
+      if (!motivo || !motivo.trim()) {
+        msg.textContent = 'Exclusão cancelada: é preciso informar o motivo.';
+        msg.className = 'msg erro';
+        return;
+      }
+
+      const { ok, corpo } = await api(`/produtos/${id}/excluir`, {
+        method: 'POST',
+        body: JSON.stringify({ motivo }),
+      });
+
+      msg.textContent = ok ? corpo.mensagem : (corpo.erro || 'Não foi possível excluir.');
+      msg.className = ok ? 'msg sucesso' : 'msg erro';
+      carregarEstoque();
+    });
+
+    // ---------- Painel ----------
+
+    function montar(usuario) {
+      const perfil = usuario.perfil;
+      perfilAtual = perfil;
+
+      document.getElementById('saudacao').textContent = `Olá, ${usuario.nome.split(' ')[0]}!`;
+      document.getElementById('nome-usuario').textContent = `${usuario.nome} (${perfil})`;
+
+      // Campo de custo só aparece para o admin
+      document.getElementById('campo-custo').classList.toggle('oculto', perfil !== 'admin');
+
+      const menu = document.getElementById('menu');
+      MENUS[perfil].forEach((item, i) => {
+        const link = document.createElement('a');
+        link.textContent = item;
+        if (i === 0) link.classList.add('ativo');
+
+        link.addEventListener('click', () => {
+          menu.querySelectorAll('a').forEach((a) => a.classList.remove('ativo'));
+          link.classList.add('ativo');
+          if (item === 'Clientes') mostrarSecao('clientes');
+          else if (item.startsWith('Produtos')) mostrarSecao('produtos');
+          else if (item === 'Estoque') mostrarSecao('estoque');
+          else mostrarSecao('inicio');
+        });
+
+        menu.appendChild(link);
+      });
+
+      const cards = document.getElementById('cards');
+      CARDS[perfil].forEach((titulo) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${esc(titulo)}</h3><p class="valor">—</p><small>Em breve</small>`;
+        cards.appendChild(card);
+      });
+    }
+
+    document.getElementById('sair').addEventListener('click', sair);
+
+    if (!token) {
+      sair();
+    } else {
+      api('/eu').then(({ ok, corpo }) => {
+        if (!ok) return sair();
+        montar(corpo);
+      });
+    }
+  </script>
+</body>
+</html>
