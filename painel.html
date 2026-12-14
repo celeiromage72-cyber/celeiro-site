@@ -14,13 +14,16 @@
     }
     .logo-topo { height: 48px; background: #fff; border-radius: 6px; padding: 4px; }
     .usuario { display: flex; gap: 12px; align-items: center; font-size: 14px; }
-    .btn, .btn-sair, .btn-pequeno {
+    .btn, .btn-sair, .btn-pequeno, .btn-mais {
       background: #E30613; color: #fff; border: 2px solid #111;
       border-radius: 6px; padding: 8px 16px; cursor: pointer; font-weight: bold;
     }
     .btn-sair { border-color: #FFCC00; }
     .btn-pequeno { padding: 4px 10px; font-size: 13px; }
-    .btn:hover, .btn-sair:hover, .btn-pequeno:hover { background: #b8050f; }
+    .btn-pequeno.escuro { background: #111; border-color: #111; }
+    .btn:hover, .btn-sair:hover, .btn-pequeno:hover, .btn-mais:hover { background: #b8050f; }
+    .btn-pequeno.escuro:hover { background: #333; }
+    .btn:disabled, .btn-pequeno:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .conteudo-geral { display: flex; min-height: calc(100vh - 80px); }
 
@@ -37,7 +40,7 @@
 
     .principal { flex: 1; padding: 28px; overflow-x: auto; }
     .principal h1 { margin: 0 0 20px; color: #111; }
-    .oculto { display: none; }
+    .oculto { display: none !important; }
 
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
     .card {
@@ -64,15 +67,147 @@
     .grade textarea { resize: vertical; min-height: 60px; }
     .campo-largo { grid-column: 1 / -1; }
 
-    .acoes { margin-top: 16px; display: flex; gap: 12px; align-items: center; }
+    .acoes { margin-top: 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .acoes-linha { display: flex; flex-wrap: wrap; gap: 6px; }
     .msg { font-size: 14px; font-weight: bold; }
     .msg.erro { color: #E30613; }
     .msg.sucesso { color: #111; }
+
+    .abas-internas { display: flex; gap: 8px; margin-bottom: 16px; }
+    .aba-interna {
+      background: #fff; color: #111; border: 2px solid #111; border-radius: 6px;
+      padding: 8px 16px; cursor: pointer; font-weight: bold;
+    }
+    .aba-interna.ativa { background: #111; color: #FFCC00; }
+
+    .permissoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; margin-top: 8px; }
+    .permissoes label { font-size: 14px; display: flex; gap: 8px; align-items: center; }
 
     table { width: 100%; border-collapse: collapse; background: #fff; font-size: 14px; }
     th, td { border: 1px solid #111; padding: 8px; text-align: left; }
     th { background: #111; color: #FFCC00; }
     tr:nth-child(even) td { background: #fdf6dc; }
+
+    /* Barra de pesquisa da aba Produtos */
+    .barra-busca { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+    .barra-busca input {
+      flex: 1; padding: 12px 14px; border: 2px solid #111; border-radius: 8px; font-size: 15px;
+    }
+    .btn-mais { font-size: 26px; line-height: 1; width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+
+    /* Cards de produto, no estilo de marketplace */
+    .grade-produtos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    .card-produto {
+      background: #fff; border: 1px solid #ddd; border-radius: 8px; cursor: pointer;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-produto:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .card-produto.inativo { opacity: 0.6; }
+    .card-imagem {
+      height: 220px; background: #fafafa; display: flex; align-items: center; justify-content: center;
+      color: #999; font-size: 13px;
+    }
+    .card-imagem img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .card-corpo { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-titulo {
+      font-size: 14px; color: #222; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 36px;
+    }
+    .preco-linha { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+    .preco-bruto { color: #888; font-size: 13px; }
+    .preco-final { font-size: 20px; color: #111; }
+    .badge-desc { background: #00a650; color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 12px; font-weight: bold; }
+    .card-estoque { font-size: 12px; color: #555; border-top: 1px solid #eee; padding-top: 6px; }
+    .card-estoque strong { color: #111; }
+    .badge-inativo { background: #888; color: #fff; border-radius: 4px; padding: 2px 6px; font-size: 12px; align-self: flex-start; }
+
+    /* Janela de produto */
+    .modal-fundo {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      display: flex; align-items: flex-start; justify-content: center; padding: 30px 16px; overflow-y: auto; z-index: 10;
+    }
+    .modal {
+      background: #fff; border: 3px solid #111; border-radius: 12px; box-shadow: 8px 8px 0 #111;
+      width: 100%; max-width: 980px; padding: 20px;
+    }
+    .modal-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .modal-topo h2 { margin: 0; font-size: 20px; }
+    .modal-colunas { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+    .preview-imagem {
+      height: 300px; border: 2px dashed #bbb; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; background: #fafafa; color: #999; margin-bottom: 8px;
+    }
+    .preview-imagem img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .linha-cascata { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+    .linha-cascata label { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+    .linha-cascata input { width: 110px; padding: 8px; border: 2px solid #111; border-radius: 6px; font-size: 14px; }
+    .previa-preco { font-size: 13px; color: #00a650; font-weight: bold; padding-bottom: 10px; min-width: 110px; }
+    .resumo-estoque { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .resumo-estoque div {
+      border: 2px solid #111; border-radius: 8px; padding: 8px 12px; min-width: 130px; font-size: 13px;
+    }
+    .resumo-estoque strong { display: block; font-size: 22px; color: #111; }
+    .bloco { border-top: 2px solid #eee; margin-top: 18px; padding-top: 12px; }
+    .linha-reserva { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 14px; }
+
+    .barra-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin: -8px 0 16px; }
+    .marca { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 12px 0; }
+
+    /* Clientes, relatórios e histórico */
+    .link-cliente { color: #E30613; font-weight: bold; }
+    .tabela-scroll { overflow-x: auto; }
+    .acoes-tabela { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .acoes-tabela h2 { margin: 0; }
+    .aba-rel {
+      background: #fff; color: #111; border: 2px solid #111; border-radius: 6px;
+      padding: 8px 16px; cursor: pointer; font-weight: bold;
+    }
+    .aba-rel.ativa { background: #111; color: #FFCC00; }
+    .aba-prod {
+      background: #fff; color: #111; border: 2px solid #111; border-radius: 6px;
+      padding: 10px 14px; cursor: pointer; font-weight: bold; white-space: nowrap;
+    }
+    .aba-prod.ativa { background: #111; color: #FFCC00; }
+    .card-sub { font-size: 12px; color: #E30613; font-weight: bold; }
+    .card-bon { border-color: #E30613; }
+
+    /* Pedidos */
+    .quadrados { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+    .quadrado {
+      width: 230px; height: 150px; background: #FFCC00; color: #111; border: 3px solid #111;
+      border-radius: 12px; box-shadow: 6px 6px 0 #111; font-size: 20px; font-weight: bold; cursor: pointer;
+    }
+    .quadrado:hover { background: #e6b800; }
+    .painel-duplo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .topo-lista { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .topo-lista .btn-mais { margin-left: auto; }
+    .abas-pedido { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .aba-pedido {
+      background: #fff; color: #111; border: 2px solid #111; border-radius: 6px;
+      padding: 8px 16px; cursor: pointer; font-weight: bold;
+    }
+    .aba-pedido.ativa { background: #111; color: #FFCC00; }
+    .resultados-busca {
+      background: #fff; border: 2px solid #111; border-radius: 8px; max-height: 260px;
+      overflow-y: auto; margin-bottom: 12px;
+    }
+    .resultados-busca:empty { display: none; }
+    .resultados-busca button {
+      display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0;
+      border-bottom: 1px solid #eee; background: #fff; cursor: pointer; font-size: 14px;
+    }
+    .resultados-busca button:hover { background: #fdf6dc; }
+    .qtd-item { width: 90px; padding: 6px; border: 2px solid #111; border-radius: 6px; }
+    .busca-produto {
+      width: 100%; padding: 10px; border: 2px solid #111; border-radius: 8px; font-size: 15px;
+      box-sizing: border-box; margin-bottom: 12px;
+    }
+    @media (max-width: 900px) { .painel-duplo { grid-template-columns: 1fr; } }
+
+    @media (max-width: 800px) {
+      .modal-colunas { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -94,11 +229,22 @@
         <section class="cards" id="cards"></section>
       </section>
 
+      <!-- Configurações -->
+      <section id="secao-configuracoes" class="oculto">
+        <h1>Configurações</h1>
+        <h4>Bling</h4>
+        <p id="status-bling">Verificando conexão...</p>
+        <div class="acoes">
+          <button type="button" class="btn-pequeno escuro" id="btn-bling">Conectar Bling</button>
+          <span id="msg-bling" class="msg"></span>
+        </div>
+      </section>
+
       <!-- Clientes -->
       <section id="secao-clientes" class="oculto">
         <h1>Clientes</h1>
 
-        <div class="caixa">
+        <div class="caixa" id="caixa-cadastro-cliente">
           <h2>Cadastrar cliente</h2>
           <p class="ajuda">Campos com * são obrigatórios.</p>
           <form id="form-cliente">
@@ -135,7 +281,7 @@
                 <select id="c-rota">
                   <option value="">Selecione</option>
                   <option>Magé</option>
-                  <option>Caxias</option>
+                  <option>Duque de Caxias</option>
                   <option>Mauá</option>
                   <option>São Gonçalo</option>
                   <option>Piabetá</option>
@@ -159,85 +305,169 @@
         </div>
       </section>
 
-      <!-- Produtos -->
+      <!-- Produtos: pesquisa, cadastro (+) e cards. Estoque fica dentro de cada produto. -->
       <section id="secao-produtos" class="oculto">
+        <div class="acoes" id="acoes-bling-produtos" style="margin-bottom:12px">
+          <button type="button" class="btn-pequeno" id="btn-bling-sync">Sincronizar produtos do Bling</button>
+          <span id="msg-bling-sync" class="msg"></span>
+        </div>
         <h1>Produtos</h1>
 
-        <div class="caixa">
-          <h2>Cadastrar produto</h2>
-          <p class="ajuda">O estoque inicial entra pela tela de estoque, para ficar registrado. Campos com * são obrigatórios.</p>
-          <form id="form-produto">
+        <div class="barra-busca">
+          <input type="text" id="busca" placeholder="Pesquisar por descrição, marca, família, subfamília, EAN ou código interno">
+          <div class="abas-internas" style="margin: 0;">
+            <button type="button" class="aba-prod ativa" data-tipo="normal">Produtos</button>
+            <button type="button" class="aba-prod" data-tipo="bonificado">Bonificações</button>
+          </div>
+          <button type="button" class="btn-mais" id="btn-novo-produto" title="Cadastrar produto">+</button>
+        </div>
+
+        <div class="barra-acoes">
+          <button type="button" class="btn-pequeno escuro" id="btn-baixar-planilha">Baixar planilha</button>
+          <button type="button" class="btn-pequeno escuro oculto" id="btn-historico-mov">Histórico de movimentações</button>
+          <button type="button" class="btn-pequeno escuro oculto" id="btn-repor-bon">Repor bonificados para 100</button>
+          <button type="button" class="btn-pequeno escuro" id="btn-baixar-modelo">Baixar modelo para importar</button>
+          <button type="button" class="btn-pequeno escuro" id="btn-importar-planilha">Importar planilha</button>
+          <input type="file" id="arquivo-planilha" accept=".xlsx" class="oculto">
+          <datalist id="lista-familias"></datalist>
+          <datalist id="lista-subfamilias"></datalist>
+        </div>
+
+        <p id="msg-produtos" class="msg"></p>
+        <div id="grade-produtos" class="grade-produtos">Carregando...</div>
+      </section>
+
+      <!-- Usuários (somente admin) -->
+      <section id="secao-usuarios" class="oculto">
+        <h1>Usuários</h1>
+
+        <div class="abas-internas">
+          <button class="aba-interna ativa" data-sub="clientes">Clientes</button>
+          <button class="aba-interna" data-sub="contas">Contas do site</button>
+          <button class="aba-interna" data-sub="funcionarios">Funcionários</button>
+        </div>
+
+        <div class="caixa oculto" id="editor">
+          <h2 id="editor-titulo">Acesso</h2>
+          <p class="ajuda">Escolha o cargo. O cargo já marca as permissões padrão, e você pode ajustar uma a uma.</p>
+          <form id="form-editor">
             <div class="grade">
-              <label>Descrição *<input type="text" id="p-descricao" required></label>
-              <label>Código interno<input type="text" id="p-codigo"></label>
-              <label>Código de barras (EAN)<input type="text" id="p-ean"></label>
-              <label>Grupo<input type="text" id="p-grupo"></label>
-              <label>Unidade
-                <select id="p-unidade">
-                  <option value="">Selecione</option>
-                  <option>UN</option>
-                  <option>KG</option>
-                  <option>SC</option>
-                  <option>FD</option>
-                  <option>PCT</option>
-                  <option>CX</option>
-                  <option>PC</option>
-                  <option>L</option>
-                </select>
-              </label>
-              <label>Preço de venda (R$)<input type="text" id="p-preco" placeholder="0,00"></label>
-              <label id="campo-custo" class="oculto">Custo (R$)<input type="text" id="p-custo" placeholder="0,00"></label>
+              <label>Cargo *<select id="ed-cargo" required></select></label>
             </div>
+            <h4>Permissões</h4>
+            <div class="permissoes" id="ed-permissoes"></div>
             <div class="acoes">
-              <button type="submit" class="btn">Cadastrar produto</button>
-              <span id="msg-produto" class="msg"></span>
+              <button type="submit" class="btn">Salvar</button>
+              <button type="button" class="btn-pequeno escuro" id="ed-cancelar">Cancelar</button>
+              <span id="msg-editor" class="msg"></span>
             </div>
           </form>
         </div>
 
         <div class="caixa">
-          <h2>Lista de produtos</h2>
-          <div id="lista-produtos">Carregando...</div>
+          <h2 id="sub-titulo">Clientes</h2>
+          <p id="msg-usuarios" class="msg"></p>
+          <div id="lista-usuarios">Carregando...</div>
         </div>
       </section>
 
-      <!-- Estoque -->
-      <section id="secao-estoque" class="oculto">
-        <h1>Estoque</h1>
+      <!-- Relatórios: por período, com o histórico dos relatórios tirados -->
+      <section id="secao-relatorios" class="oculto">
+        <h1>Relatórios</h1>
 
         <div class="caixa">
-          <h2>Movimentar estoque</h2>
-          <p class="ajuda">Entrada soma ao saldo, saída subtrai. Ajuste de contagem troca o saldo pela quantidade contada e exige motivo.</p>
-          <form id="form-estoque">
-            <div class="grade">
-              <label>Produto *
-                <select id="e-produto" required></select>
-              </label>
-              <label>Tipo *
-                <select id="e-tipo" required>
-                  <option value="entrada">Entrada</option>
-                  <option value="saida">Saída</option>
-                  <option value="ajuste">Ajuste de contagem</option>
-                </select>
-              </label>
-              <label>Quantidade *<input type="text" id="e-quantidade" required placeholder="Ex.: 10"></label>
-              <label class="campo-largo">Motivo<input type="text" id="e-motivo" placeholder="Obrigatório no ajuste de contagem"></label>
+          <div class="grade">
+            <label>De<input type="date" id="rel-inicio"></label>
+            <label>Até<input type="date" id="rel-fim"></label>
+          </div>
+          <p class="ajuda">Escolha o período. As abas, o histórico e o Excel usam essas datas.</p>
+        </div>
+
+        <div class="abas-internas">
+          <button type="button" class="aba-rel ativa" data-tipo="completo">Relatório completo</button>
+          <button type="button" class="aba-rel" data-tipo="entradas">Entradas</button>
+          <button type="button" class="aba-rel" data-tipo="vendas">Vendas</button>
+          <button type="button" class="aba-rel" data-tipo="estoque">Movimentações de estoque</button>
+        </div>
+
+        <div class="caixa">
+          <div class="acoes-tabela">
+            <h2 id="rel-titulo">Relatório completo</h2>
+            <button type="button" class="btn-pequeno escuro" id="rel-baixar">Baixar Excel</button>
+          </div>
+          <div id="rel-tabela">Carregando...</div>
+        </div>
+
+        <div class="caixa">
+          <h2>Relatórios tirados</h2>
+          <p class="ajuda">Quem baixou cada relatório e quando, no período escolhido acima.</p>
+          <div id="rel-historico"></div>
+        </div>
+      </section>
+
+      <!-- Pedidos: início com os quadrados, lista de pedidos e formulário do pedido -->
+      <section id="secao-pedidos" class="oculto">
+        <div id="pedidos-home">
+          <h1>Pedidos</h1>
+          <div class="quadrados">
+            <button type="button" class="quadrado" id="sq-fazer">Fazer pedido</button>
+            <button type="button" class="quadrado" id="sq-faturar">Faturar pedido</button>
+          </div>
+          <div class="painel-duplo">
+            <div class="caixa">
+              <h2>Últimos pedidos</h2>
+              <div id="pedidos-historico">Carregando...</div>
             </div>
+            <div class="caixa">
+              <h2>Ranking de vendedores (este mês)</h2>
+              <div id="pedidos-ranking">Carregando...</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="pedidos-lista" class="oculto">
+          <div class="topo-lista">
+            <button type="button" class="btn-pequeno escuro" id="pl-voltar">← Pedidos</button>
+            <h1 id="pl-titulo" style="margin: 0;">Pedidos para faturar</h1>
+            <button type="button" class="btn" id="pl-novo">+ Novo pedido</button>
+          </div>
+          <div class="barra-busca">
+            <input type="text" id="pl-busca" placeholder="Pesquisar cliente por razão social ou código">
+          </div>
+          <div class="caixa">
+            <div id="pl-tabela">Carregando...</div>
+          </div>
+        </div>
+
+        <div id="pedidos-form" class="oculto">
+          <div class="topo-lista">
+            <button type="button" class="btn-pequeno escuro" id="pf-voltar">← Pedidos</button>
+            <h1 id="pf-titulo" style="margin: 0;">Novo pedido</h1>
+          </div>
+          <div class="barra-busca">
+            <input type="text" id="pf-busca-cliente" placeholder="Pesquisar cliente por razão social ou código">
+          </div>
+          <div id="pf-resultados" class="resultados-busca"></div>
+
+          <div class="abas-pedido">
+            <button type="button" class="aba-pedido ativa" data-aba="cabecalho">Cabeçalho</button>
+            <button type="button" class="aba-pedido" data-aba="itens">Itens do pedido</button>
+            <button type="button" class="aba-pedido" data-aba="informacoes">Informações</button>
+            <button type="button" class="aba-pedido" data-aba="observacoes">Observações</button>
+          </div>
+
+          <div class="caixa">
+            <div id="pf-aba-cabecalho"></div>
+            <div id="pf-aba-itens" class="oculto"></div>
+            <div id="pf-aba-informacoes" class="oculto"></div>
+            <div id="pf-aba-observacoes" class="oculto"></div>
             <div class="acoes">
-              <button type="submit" class="btn">Registrar</button>
-              <span id="msg-estoque" class="msg"></span>
+              <button type="button" class="btn" id="pf-salvar">Salvar pedido</button>
+              <button type="button" class="btn-pequeno escuro" id="pf-cancelar-pedido">Cancelar pedido</button>
+              <button type="button" class="btn-pequeno escuro oculto" id="pf-espelho">Baixar espelho</button>
+              <span id="msg-pedido" class="msg"></span>
             </div>
-          </form>
-        </div>
-
-        <div class="caixa">
-          <h2>Saldos</h2>
-          <div id="lista-estoque">Carregando...</div>
-        </div>
-
-        <div class="caixa">
-          <h2>Histórico de movimentações</h2>
-          <div id="lista-historico">Carregando...</div>
+          </div>
         </div>
       </section>
     </main>
@@ -245,27 +475,83 @@
 
   <script>
     const API = 'http://localhost:3000/api';
+    const SERVIDOR = API.replace('/api', '');
     const token = localStorage.getItem('celeiro_token');
-    let perfilAtual = null;
 
-    const MENUS = {
-      admin: ['Início', 'Clientes', 'Produtos', 'Estoque', 'Pedidos', 'Financeiro', 'Notas fiscais', 'Usuários', 'Relatórios'],
-      vendedor: ['Início', 'Clientes', 'Produtos e preços', 'Estoque', 'Pedidos', 'Notas de entrada', 'Relatórios'],
-      cliente: ['Início', 'Comprar', 'Meus pedidos', 'Minha conta'],
-    };
+    let usuario = null;
+    let PERMS = new Set();
+    let CATALOGO = { permissoes: [], cargos: {} };
+    let listaUsuarios = [];
+    let subUsuarios = 'clientes';
+    let editor = null;
+    let buscaTimer = null;
+    let produtoAberto = null;
+
+    const TIPOS = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste', exclusao: 'Exclusão' };
 
     const CARDS = {
       admin: ['Vendas do dia', 'Pedidos em aberto', 'Estoque baixo', 'Clientes cadastrados'],
-      vendedor: ['Meus pedidos hoje', 'Clientes da carteira', 'Estoque baixo'],
+      funcionario: ['Meus pedidos hoje', 'Clientes da carteira', 'Estoque baixo'],
       cliente: ['Último pedido', 'Pedidos em andamento'],
     };
 
-    const TIPOS = { entrada: 'Entrada', saida: 'Saída', ajuste: 'Ajuste', exclusao: 'Exclusão' };
+    // Menu do funcionário: cada item aparece só se a pessoa tiver alguma das permissões
+    const MENU_FUNCIONARIO = [
+      { nome: 'Início', secao: 'inicio' },
+      { nome: 'Clientes', secao: 'clientes', ver: () => TEM_ALGUM('criar_cliente', 'relatorio_clientes', 'ver_negativados') },
+      { nome: 'Produtos', secao: 'produtos', ver: () => TEM_ALGUM('cadastrar_produto', 'remover_produto', 'ajustar_precos', 'ajustar_estoque', 'relatorio_estoque', 'bater_pedido') },
+      { nome: 'Pedidos', secao: 'pedidos', ver: () => TEM_ALGUM('bater_pedido', 'faturar_pedido') },
+      { nome: 'Financeiro', secao: 'inicio', ver: () => TEM_ALGUM('limite_financeiro', 'baixa_boleto', 'baixa_pix', 'ajustar_juros_boleto', 'remessa_retorno') },
+      { nome: 'Notas fiscais', secao: 'inicio', ver: () => TEM_ALGUM('emitir_nf', 'cancelar_nf', 'entrada_nf') },
+      { nome: 'Relatórios', secao: 'relatorios', ver: () => TEM_ALGUM('relatorio_estoque', 'relatorio_clientes') },
+      { nome: 'Usuários', secao: 'usuarios', ver: () => usuario.perfil === 'admin' },
+      { nome: 'Configurações', secao: 'configuracoes', ver: () => usuario.perfil === 'admin' || TEM('usar_bling') },
+    ];
+
+    const MENU_CLIENTE = [
+      { nome: 'Início', secao: 'inicio' },
+      { nome: 'Comprar', secao: 'inicio' },
+      { nome: 'Meus pedidos', secao: 'inicio' },
+      { nome: 'Minha conta', secao: 'inicio' },
+    ];
+
+    function TEM(chave) {
+      return PERMS.has(chave);
+    }
+
+    function TEM_ALGUM(...chaves) {
+      return chaves.some((c) => PERMS.has(c));
+    }
 
     function esc(valor) {
       return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
       }[c]));
+    }
+
+    function reais(valor) {
+      if (valor === null || valor === undefined || valor === '') return '';
+      return 'R$ ' + Number(valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function numeroBR(valor) {
+      return Number(valor || 0).toLocaleString('pt-BR');
+    }
+
+    // Lê número digitado com vírgula ou ponto
+    function lerNumero(valor) {
+      const texto = String(valor ?? '').trim();
+      if (texto === '') return null;
+      const n = Number(texto.replace(',', '.'));
+      return isNaN(n) ? null : n;
+    }
+
+    function precoComDesconto(preco, pct) {
+      return pct ? Number(preco) * (1 - Number(pct) / 100) : Number(preco);
+    }
+
+    function cargoNome(cargo) {
+      return (CATALOGO.cargos[cargo] && CATALOGO.cargos[cargo].nome) || cargo || '—';
     }
 
     function sair() {
@@ -285,19 +571,41 @@
       return { ok: resposta.ok, corpo };
     }
 
+    // Envio com arquivo (imagem do produto): não define Content-Type, o navegador faz isso
+    async function apiForm(caminho, metodo, formData) {
+      const resposta = await fetch(API + caminho, {
+        method: metodo,
+        headers: { Authorization: 'Bearer ' + token },
+        body: formData,
+      });
+      const corpo = await resposta.json().catch(() => ({}));
+      return { ok: resposta.ok, corpo };
+    }
+
     function mostrarSecao(nome) {
-      ['inicio', 'clientes', 'produtos', 'estoque'].forEach((s) => {
+      ['inicio', 'clientes', 'produtos', 'relatorios', 'pedidos', 'usuarios', 'configuracoes'].forEach((s) => {
         document.getElementById('secao-' + s).classList.toggle('oculto', nome !== s);
       });
       if (nome === 'clientes') carregarClientes();
-      if (nome === 'produtos') carregarProdutos();
-      if (nome === 'estoque') carregarEstoque();
+      if (nome === 'produtos') {
+        carregarProdutos();
+        document.getElementById('acoes-bling-produtos').classList.toggle('oculto', !TEM('usar_bling'));
+      }
+      if (nome === 'configuracoes') carregarStatusBling();
+      if (nome === 'usuarios') carregarUsuarios();
+      if (nome === 'relatorios') carregarRelatorio();
+      if (nome === 'pedidos') carregarHomePedidos();
     }
 
     // ---------- Clientes ----------
 
     async function carregarClientes() {
-      const lista = document.getElementById('lista-clientes');
+      return carregarClientesEm(document.getElementById('lista-clientes'));
+    }
+
+    // Lista usada na guia Clientes e em Usuários > Clientes
+    async function carregarClientesEm(lista) {
+      lista.textContent = 'Carregando...';
       const { ok, corpo } = await api('/clientes');
 
       if (!ok) {
@@ -308,24 +616,13 @@
         lista.textContent = 'Nenhum cliente cadastrado ainda.';
         return;
       }
+      lista.innerHTML = htmlTabelaClientes(corpo);
+    }
 
-      const linhas = corpo.map((c) => `
-        <tr>
-          <td>${esc(c.razao_social)}</td>
-          <td>${esc(c.documento)}</td>
-          <td>${esc(c.telefone)}</td>
-          <td>${esc(c.logradouro)}${c.numero ? ', ' + esc(c.numero) : ''} — ${esc(c.bairro)}</td>
-          <td>${esc(c.rota)}</td>
-          <td>${esc(c.nome_vendedor || 'Sem vendedor')}</td>
-        </tr>`).join('');
-
-      lista.innerHTML = `
-        <table>
-          <thead>
-            <tr><th>Razão social</th><th>CPF/CNPJ</th><th>Telefone</th><th>Endereço</th><th>Rota</th><th>Vendedor</th></tr>
-          </thead>
-          <tbody>${linhas}</tbody>
-        </table>`;
+    function atualizarListasClientes() {
+      carregarClientes();
+      const secaoUsuarios = document.getElementById('secao-usuarios');
+      if (!secaoUsuarios.classList.contains('oculto') && subUsuarios === 'clientes') carregarUsuarios();
     }
 
     document.getElementById('form-cliente').addEventListener('submit', async (event) => {
@@ -370,118 +667,1644 @@
       carregarClientes();
     });
 
-    // ---------- Produtos ----------
+    // ---------- Bling: status, conexão e sincronização ----------
+    async function carregarStatusBling() {
+      const { ok, corpo } = await api('/bling/status');
+      const texto = document.getElementById('status-bling');
+      if (!ok) { texto.textContent = 'Você não tem permissão para usar o Bling.'; return; }
+      texto.textContent = corpo.conectado ? 'Status: conectado ao Bling.' : 'Status: não conectado ao Bling.';
+    }
 
-    async function carregarProdutos() {
-      const lista = document.getElementById('lista-produtos');
-      const { ok, corpo } = await api('/produtos');
-
+    document.getElementById('btn-bling').addEventListener('click', async () => {
+      const msg = document.getElementById('msg-bling');
+      const { ok, corpo } = await api('/bling/url');
       if (!ok) {
-        lista.textContent = corpo.erro || 'Não foi possível carregar os produtos.';
+        msg.textContent = corpo.erro || 'Não foi possível iniciar a conexão.';
+        msg.className = 'msg erro';
+        return;
+      }
+      window.location.href = corpo.url;
+    });
+    document.getElementById('btn-bling-sync').addEventListener('click', async () => {
+      const msg = document.getElementById('msg-bling-sync');
+      msg.textContent = 'Sincronizando... pode levar alguns minutos.';
+      msg.className = 'msg';
+      const { ok, corpo } = await api('/bling/sincronizar-produtos', { method: 'POST' });
+      if (!ok) {
+        msg.textContent = corpo.erro || 'Não foi possível sincronizar.';
+        msg.className = 'msg erro';
+        return;
+      }
+      msg.textContent = `Bling: ${corpo.total} produto(s). Criados: ${corpo.criados}. Atualizados: ${corpo.atualizados}. Com erro: ${corpo.erros.length}.`;
+      msg.className = 'msg sucesso';
+      if (corpo.erros.length) console.table(corpo.erros);
+    });
+    if (new URLSearchParams(window.location.search).get('bling') === 'ok') {
+      const msg = document.getElementById('msg-bling');
+      msg.textContent = 'Bling conectado com sucesso.';
+      msg.className = 'msg sucesso';
+    }
+
+    // ---------- Clientes: tabela, janela do cliente e compras ----------
+
+    const ROTAS = ['Magé', 'Duque de Caxias', 'Mauá', 'São Gonçalo', 'Piabetá', 'Outra'];
+
+    function dataBR(valor) {
+      return valor ? new Date(valor).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '';
+    }
+
+    function temValor(v) {
+      return String(v ?? '').trim() !== '';
+    }
+
+    // Link do Google Maps só aparece com rua, número, bairro e cidade preenchidos
+    function enderecoCompleto(c) {
+      return [c.logradouro, c.numero, c.bairro, c.cidade].every(temValor);
+    }
+
+    function enderecoTexto(c) {
+      return [c.logradouro, c.numero, c.complemento, c.bairro, c.cidade, c.cep].filter(temValor).join(', ');
+    }
+
+    function linkMaps(c) {
+      const endereco = [c.logradouro, c.numero, c.bairro, c.cidade, c.cep].filter(temValor).join(', ');
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(endereco + ', Brasil');
+    }
+
+    function enderecoHTML(c) {
+      const texto = enderecoTexto(c);
+      if (!texto) return '—';
+      if (!enderecoCompleto(c)) return esc(texto);
+      return `<a href="${esc(linkMaps(c))}" target="_blank" rel="noopener">${esc(texto)}</a>`;
+    }
+
+    function htmlTabelaClientes(lista) {
+      const linhas = lista.map((c) => `
+        <tr>
+          <td><a href="#" class="link-cliente" data-cliente-id="${c.id}">${esc(c.razao_social)}</a></td>
+          <td>${esc(c.documento || '—')}</td>
+          <td>${esc(c.telefone || '—')}</td>
+          <td>${enderecoHTML(c)}</td>
+          <td>${esc(c.rota || '—')}</td>
+          <td>${esc(c.nome_vendedor || 'Sem vendedor')}</td>
+        </tr>`).join('');
+
+      return `
+        <div class="tabela-scroll">
+          <table>
+            <thead>
+              <tr><th>Razão social</th><th>CNPJ/CPF</th><th>Telefone</th><th>Endereço</th><th>Rota</th><th>Vendedor</th></tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
+    }
+
+    // Janela simples (cliente, compra, movimentações). Fecha pelo botão [data-fechar] ou clicando fora.
+    function abrirJanela(html) {
+      fecharModal();
+      const fundo = document.createElement('div');
+      fundo.className = 'modal-fundo';
+      fundo.id = 'modal-fundo';
+      fundo.innerHTML = `<div class="modal">${html}</div>`;
+      document.body.appendChild(fundo);
+      fundo.addEventListener('click', (event) => {
+        if (event.target === fundo || event.target.closest('[data-fechar]')) fecharModal();
+      });
+      return fundo;
+    }
+
+    // Baixa um arquivo protegido pelo token (o navegador não envia o token em um link comum)
+    async function baixarArquivo(caminho, nomeArquivo) {
+      const resposta = await fetch(API + caminho, { headers: { Authorization: 'Bearer ' + token } });
+      if (!resposta.ok) {
+        const corpo = await resposta.json().catch(() => ({}));
+        return alert(corpo.erro || 'Não foi possível baixar o arquivo.');
+      }
+      const blob = await resposta.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = nomeArquivo;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function abrirCliente(id) {
+      const [cli, vendas] = await Promise.all([api('/clientes/' + id), api('/clientes/' + id + '/vendas')]);
+      if (!cli.ok) return alert(cli.corpo.erro || 'Não foi possível abrir o cliente.');
+      const c = cli.corpo;
+      const ehAdmin = usuario.perfil === 'admin';
+
+      let vendedores = [];
+      if (ehAdmin) {
+        const lista = await api('/usuarios?perfil=funcionario');
+        if (lista.ok) vendedores = lista.corpo.filter((u) => u.cargo === 'vendedor');
+      }
+
+      const rotas = [...ROTAS];
+      if (c.rota && !rotas.includes(c.rota)) rotas.unshift(c.rota);
+      const opcoesRota = '<option value="">Sem rota</option>'
+        + rotas.map((r) => `<option ${c.rota === r ? 'selected' : ''}>${esc(r)}</option>`).join('');
+      const opcoesVendedor = '<option value="">Sem vendedor</option>'
+        + vendedores.map((v) => `<option value="${v.id}" ${String(c.vendedor_id) === String(v.id) ? 'selected' : ''}>${esc(v.nome)}</option>`).join('');
+
+      const podeEditarCadastro = ehAdmin || TEM('criar_cliente');
+      const valorCampo = (v) => esc(v || '');
+      const formEdicao = podeEditarCadastro ? `
+        <h4>Editar cadastro</h4>
+        <form id="form-editar-cliente">
+          <div class="grade">
+            <label>Razão social *<input type="text" id="ec-razao" value="${valorCampo(c.razao_social)}" required></label>
+            <label>Nome fantasia<input type="text" id="ec-fantasia" value="${valorCampo(c.nome_fantasia)}"></label>
+            <label>CPF ou CNPJ<input type="text" id="ec-documento" value="${valorCampo(c.documento)}"></label>
+            <label>Inscrição estadual<input type="text" id="ec-ie" value="${valorCampo(c.inscricao_estadual)}"></label>
+            <label>Nome do responsável<input type="text" id="ec-contato" value="${valorCampo(c.nome_contato)}"></label>
+            <label>Telefone principal / WhatsApp *<input type="text" id="ec-telefone" value="${valorCampo(c.telefone)}" required></label>
+            <label>Telefone secundário<input type="text" id="ec-telefone2" value="${valorCampo(c.telefone_secundario)}"></label>
+            <label>E-mail<input type="email" id="ec-email" value="${valorCampo(c.email)}"></label>
+            <label>CEP<input type="text" id="ec-cep" value="${valorCampo(c.cep)}"></label>
+            <label class="campo-largo">Logradouro (rua, avenida) *<input type="text" id="ec-logradouro" value="${valorCampo(c.logradouro)}" required></label>
+            <label>Número<input type="text" id="ec-numero" value="${valorCampo(c.numero)}"></label>
+            <label>Complemento<input type="text" id="ec-complemento" value="${valorCampo(c.complemento)}"></label>
+            <label>Bairro<input type="text" id="ec-bairro" value="${valorCampo(c.bairro)}"></label>
+            <label>Cidade<input type="text" id="ec-cidade" value="${valorCampo(c.cidade)}"></label>
+            <label class="campo-largo">Ponto de referência<input type="text" id="ec-referencia" value="${valorCampo(c.ponto_referencia)}"></label>
+            <label>Horário de recebimento<input type="text" id="ec-horario" value="${valorCampo(c.horario_recebimento)}"></label>
+            <label class="campo-largo">Observações<textarea id="ec-observacoes">${valorCampo(c.observacoes)}</textarea></label>
+          </div>
+          <div class="acoes">
+            <button type="submit" class="btn-pequeno escuro">Salvar cadastro</button>
+            <span id="msg-editar-cliente" class="msg"></span>
+          </div>
+        </form>` : '';
+
+      const campos = [
+        ['Nome fantasia', c.nome_fantasia],
+        ['CNPJ/CPF', c.documento],
+        ['Inscrição estadual', c.inscricao_estadual],
+        ['Responsável', c.nome_contato],
+        ['Telefone', c.telefone],
+        ['Telefone 2', c.telefone_secundario],
+        ['E-mail', c.email],
+        ['Horário de recebimento', c.horario_recebimento],
+        ['Ponto de referência', c.ponto_referencia],
+        ['Última compra', c.ultima_compra ? dataBR(c.ultima_compra) : ''],
+      ];
+      const camposHTML = campos.map(([rotulo, valor]) => `<div><strong>${esc(rotulo)}:</strong> ${esc(valor || '—')}</div>`).join('');
+
+      const historico = vendas.ok && vendas.corpo.length
+        ? vendas.corpo.map((v) => `
+            <tr>
+              <td>${esc(dataBR(v.criado_em))}</td>
+              <td>#${v.id}</td>
+              <td>${numeroBR(v.itens)}</td>
+              <td>${numeroBR(v.quantidade_total)}</td>
+              <td>${reais(v.valor_total)}</td>
+              <td>${esc(v.usuario || '—')}</td>
+              <td>
+                <div class="acoes-linha">
+                  <button type="button" class="btn-pequeno" data-venda-id="${v.id}">Ver compra</button>
+                  <button type="button" class="btn-pequeno escuro" data-venda-id="${v.id}" data-baixar-venda>Baixar Excel</button>
+                </div>
+              </td>
+            </tr>`).join('')
+        : '<tr><td colspan="7">Nenhuma compra registrada ainda.</td></tr>';
+
+      const fundo = abrirJanela(`
+        <div class="modal-topo">
+          <h2>${esc(c.razao_social)}</h2>
+          <button type="button" class="btn-pequeno escuro" data-fechar>Fechar</button>
+        </div>
+
+        <h4>Dados do cliente</h4>
+        <div class="grade">
+          ${camposHTML}
+          <div class="campo-largo"><strong>Endereço:</strong> ${enderecoHTML(c)}</div>
+          ${c.observacoes ? `<div class="campo-largo"><strong>Observações:</strong> ${esc(c.observacoes)}</div>` : ''}
+        </div>
+
+        <h4>Entrega</h4>
+        ${ehAdmin ? `
+          <form id="form-responsavel">
+            <div class="grade">
+              <label>Rota<select id="rs-rota">${opcoesRota}</select></label>
+              <label>Vendedor<select id="rs-vendedor">${opcoesVendedor}</select></label>
+            </div>
+            <div class="acoes">
+              <button type="submit" class="btn-pequeno escuro">Salvar rota e vendedor</button>
+              <span id="msg-responsavel" class="msg"></span>
+            </div>
+          </form>` : `<p>Rota: ${esc(c.rota || '—')} · Vendedor: ${esc(c.nome_vendedor || 'Sem vendedor')}</p>`}
+
+        ${formEdicao}
+
+        <h4>Histórico de compras</h4>
+        <div class="tabela-scroll">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Compra</th><th>Itens</th><th>Quantidade</th><th>Valor</th><th>Registrada por</th><th>Ações</th></tr>
+            </thead>
+            <tbody>${historico}</tbody>
+          </table>
+        </div>`);
+
+      const form = fundo.querySelector('#form-responsavel');
+      if (form) {
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const msg = fundo.querySelector('#msg-responsavel');
+          const resposta = await api(`/clientes/${id}/responsavel`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              rota: fundo.querySelector('#rs-rota').value,
+              vendedor_id: fundo.querySelector('#rs-vendedor').value || null,
+            }),
+          });
+          msg.textContent = resposta.ok ? resposta.corpo.mensagem : (resposta.corpo.erro || 'Não foi possível salvar.');
+          msg.className = 'msg ' + (resposta.ok ? 'sucesso' : 'erro');
+          if (resposta.ok) atualizarListasClientes();
+        });
+      }
+
+      const formEditar = fundo.querySelector('#form-editar-cliente');
+      if (formEditar) {
+        formEditar.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const msg = fundo.querySelector('#msg-editar-cliente');
+          const campo = (nome) => fundo.querySelector('#ec-' + nome).value;
+          const resposta = await api(`/clientes/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              razao_social: campo('razao'),
+              nome_fantasia: campo('fantasia'),
+              documento: campo('documento'),
+              inscricao_estadual: campo('ie'),
+              nome_contato: campo('contato'),
+              telefone: campo('telefone'),
+              telefone_secundario: campo('telefone2'),
+              email: campo('email'),
+              cep: campo('cep'),
+              logradouro: campo('logradouro'),
+              numero: campo('numero'),
+              complemento: campo('complemento'),
+              bairro: campo('bairro'),
+              cidade: campo('cidade'),
+              ponto_referencia: campo('referencia'),
+              horario_recebimento: campo('horario'),
+              observacoes: campo('observacoes'),
+            }),
+          });
+          msg.textContent = resposta.ok ? resposta.corpo.mensagem : (resposta.corpo.erro || 'Não foi possível salvar.');
+          msg.className = 'msg ' + (resposta.ok ? 'sucesso' : 'erro');
+          if (resposta.ok) atualizarListasClientes();
+        });
+      }
+    }
+
+    async function abrirVenda(id) {
+      const { ok, corpo } = await api('/vendas/' + id);
+      if (!ok) return alert(corpo.erro || 'Não foi possível abrir a compra.');
+
+      const itens = corpo.itens.map((i) => `
+        <tr>
+          <td>${esc(i.codigo || '')}</td>
+          <td>${esc(i.ean || '')}</td>
+          <td>${esc(i.produto_descricao)}</td>
+          <td>${numeroBR(i.quantidade)}</td>
+          <td>${reais(i.preco_unitario)}</td>
+          <td>${numeroBR(i.desconto_pct)}%</td>
+          <td>${reais(i.total)}</td>
+        </tr>`).join('');
+
+      abrirJanela(`
+        <div class="modal-topo">
+          <h2>Compra #${corpo.id} — ${esc(corpo.cliente)}</h2>
+          <button type="button" class="btn-pequeno escuro" data-fechar>Fechar</button>
+        </div>
+        <p class="ajuda">Data: ${esc(dataBR(corpo.criado_em))} · Registrada por: ${esc(corpo.usuario || '—')}</p>
+        <div class="tabela-scroll">
+          <table>
+            <thead>
+              <tr><th>Código interno</th><th>EAN</th><th>Produto</th><th>Quantidade</th><th>Preço unitário</th><th>Desconto</th><th>Total</th></tr>
+            </thead>
+            <tbody>${itens}</tbody>
+          </table>
+        </div>
+        <div class="resumo-estoque">
+          <div>Quantidade<strong>${numeroBR(corpo.quantidade_total)}</strong></div>
+          <div>Valor total<strong>${reais(corpo.valor_total)}</strong></div>
+        </div>
+        <div class="acoes">
+          <button type="button" class="btn" data-venda-id="${corpo.id}" data-baixar-venda>Baixar Excel</button>
+        </div>`);
+    }
+
+    // Cliques em nomes de cliente, em "Ver compra" e em "Baixar Excel" (valem para todas as telas)
+    document.addEventListener('click', (event) => {
+      const cliente = event.target.closest('[data-cliente-id]');
+      if (cliente) {
+        event.preventDefault();
+        return abrirCliente(cliente.dataset.clienteId);
+      }
+      const venda = event.target.closest('[data-venda-id]');
+      if (venda) {
+        if (venda.hasAttribute('data-baixar-venda')) {
+          return baixarArquivo(`/vendas/${venda.dataset.vendaId}/excel`, `Compra_${venda.dataset.vendaId}.xlsx`);
+        }
+        return abrirVenda(venda.dataset.vendaId);
+      }
+    });
+
+    // ---------- Relatórios ----------
+
+    let relTipo = 'completo';
+
+    function periodoRelatorio() {
+      const inicio = document.getElementById('rel-inicio').value;
+      const fim = document.getElementById('rel-fim').value;
+      return `inicio=${encodeURIComponent(inicio)}&fim=${encodeURIComponent(fim)}`;
+    }
+
+    function formatarCelula(chave, valor) {
+      if (valor === null || valor === undefined || valor === '') return '';
+      if (chave === 'valor') return reais(valor);
+      if (typeof valor === 'number') return numeroBR(valor);
+      return esc(valor);
+    }
+
+    function tabelaRelatorio(colunas, linhas) {
+      const temCompra = linhas.some((l) => l.venda_id);
+      const cabecalho = colunas.map((c) => `<th>${esc(c.titulo)}</th>`).join('') + (temCompra ? '<th>Compra</th>' : '');
+      const corpo = linhas.map((l) => {
+        const celulas = colunas.map((c) => `<td>${formatarCelula(c.chave, l[c.chave])}</td>`).join('');
+        let acao = '';
+        if (temCompra) {
+          acao = l.venda_id
+            ? `<td><div class="acoes-linha">
+                 <button type="button" class="btn-pequeno" data-venda-id="${l.venda_id}">Ver compra</button>
+                 <button type="button" class="btn-pequeno escuro" data-venda-id="${l.venda_id}" data-baixar-venda>Excel</button>
+               </div></td>`
+            : '<td></td>';
+        }
+        return `<tr>${celulas}${acao}</tr>`;
+      }).join('');
+      return `<div class="tabela-scroll"><table><thead><tr>${cabecalho}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+    }
+
+    async function carregarRelatorio() {
+      const area = document.getElementById('rel-tabela');
+      area.textContent = 'Carregando...';
+      const { ok, corpo } = await api(`/relatorios?tipo=${relTipo}&${periodoRelatorio()}`);
+      if (!ok) {
+        area.textContent = corpo.erro || 'Não foi possível carregar o relatório.';
+        return;
+      }
+      document.getElementById('rel-titulo').textContent = corpo.titulo;
+      area.innerHTML = corpo.linhas.length
+        ? tabelaRelatorio(corpo.colunas, corpo.linhas)
+        : '<p class="ajuda">Nenhum registro neste período.</p>';
+      carregarHistoricoRelatorios();
+    }
+
+    async function carregarHistoricoRelatorios() {
+      const box = document.getElementById('rel-historico');
+      const { ok, corpo } = await api(`/relatorios/emitidos?${periodoRelatorio()}`);
+      if (!ok) {
+        box.textContent = corpo.erro || 'Não foi possível carregar o histórico.';
         return;
       }
       if (corpo.length === 0) {
-        lista.textContent = 'Nenhum produto cadastrado ainda.';
+        box.innerHTML = '<p class="ajuda">Nenhum relatório tirado neste período.</p>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="tabela-scroll">
+          <table>
+            <thead><tr><th>Tirado em</th><th>Relatório</th><th>Período</th><th>Por</th></tr></thead>
+            <tbody>${corpo.map((r) => `
+              <tr><td>${esc(r.emitido_em)}</td><td>${esc(r.tipo)}</td><td>${esc(r.periodo)}</td><td>${esc(r.usuario)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function baixarRelatorio() {
+      await baixarArquivo(`/relatorios/excel?tipo=${relTipo}&${periodoRelatorio()}`, `Relatorio_${relTipo}.xlsx`);
+      carregarHistoricoRelatorios();
+    }
+
+    // Vendedor vê só a aba Vendas
+    function configurarRelatorios() {
+      const soVendas = !TEM('relatorio_estoque');
+      document.querySelectorAll('.aba-rel').forEach((b) => {
+        b.classList.toggle('oculto', soVendas && b.dataset.tipo !== 'vendas');
+        b.classList.toggle('ativa', b.dataset.tipo === (soVendas ? 'vendas' : 'completo'));
+      });
+      relTipo = soVendas ? 'vendas' : 'completo';
+    }
+
+    document.querySelectorAll('.aba-rel').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        relTipo = botao.dataset.tipo;
+        document.querySelectorAll('.aba-rel').forEach((b) => b.classList.toggle('ativa', b === botao));
+        carregarRelatorio();
+      });
+    });
+    document.getElementById('rel-inicio').addEventListener('change', carregarRelatorio);
+    document.getElementById('rel-fim').addEventListener('change', carregarRelatorio);
+    document.getElementById('rel-baixar').addEventListener('click', baixarRelatorio);
+
+    // Período padrão: do dia 1 do mês até hoje
+    (function periodoPadrao() {
+      const hoje = new Date();
+      const iso = (d) => d.toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+      document.getElementById('rel-inicio').value = iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+      document.getElementById('rel-fim').value = iso(hoje);
+    })();
+
+    // ---------- Histórico de movimentações (ajustes com o motivo informado) ----------
+
+    function abrirHistoricoMovimentacoes() {
+      abrirJanela(`
+        <div class="modal-topo">
+          <h2>Histórico de movimentações</h2>
+          <button type="button" class="btn-pequeno escuro" data-fechar>Fechar</button>
+        </div>
+        <div class="grade">
+          <label>Mostrar
+            <select id="hm-tipo">
+              <option value="ajuste">Ajustes de contagem</option>
+              <option value="">Todas as movimentações</option>
+              <option value="entrada">Entradas</option>
+              <option value="saida">Saídas</option>
+              <option value="exclusao">Exclusões</option>
+            </select>
+          </label>
+        </div>
+        <div id="hm-lista" class="bloco">Carregando...</div>`);
+      document.getElementById('hm-tipo').addEventListener('change', carregarHistoricoMovimentacoes);
+      carregarHistoricoMovimentacoes();
+    }
+
+    async function carregarHistoricoMovimentacoes() {
+      const tipo = document.getElementById('hm-tipo').value;
+      const lista = document.getElementById('hm-lista');
+      lista.textContent = 'Carregando...';
+
+      const { ok, corpo } = await api('/movimentacoes' + (tipo ? '?tipo=' + tipo : ''));
+      if (!ok) {
+        lista.textContent = corpo.erro || 'Não foi possível carregar o histórico.';
+        return;
+      }
+      if (corpo.length === 0) {
+        lista.textContent = 'Nenhuma movimentação encontrada.';
         return;
       }
 
-      const mostraCusto = perfilAtual === 'admin';
-      const cabecalhoCusto = mostraCusto ? '<th>Custo</th>' : '';
-
-      const linhas = corpo.map((p) => `
+      const linhas = corpo.map((m) => `
         <tr>
-          <td>${esc(p.codigo)}</td>
-          <td>${esc(p.ean)}</td>
-          <td>${esc(p.descricao)}</td>
-          <td>${esc(p.unidade)}</td>
-          ${mostraCusto ? `<td>${p.custo != null ? 'R$ ' + Number(p.custo).toFixed(2) : ''}</td>` : ''}
-          <td>${p.preco != null ? 'R$ ' + Number(p.preco).toFixed(2) : ''}</td>
-          <td>${esc(p.saldo)}</td>
+          <td>${esc(dataBR(m.criado_em))}</td>
+          <td>${esc(m.produto_descricao)}</td>
+          <td>${esc(TIPOS[m.tipo] || m.tipo)}</td>
+          <td>${numeroBR(m.quantidade)}</td>
+          <td>${numeroBR(m.saldo_anterior)}</td>
+          <td>${numeroBR(m.saldo_posterior)}</td>
+          <td>${esc(m.motivo || '')}</td>
+          <td>${esc(m.usuario || '')}</td>
         </tr>`).join('');
 
       lista.innerHTML = `
-        <table>
-          <thead>
-            <tr><th>Código</th><th>EAN</th><th>Descrição</th><th>Unidade</th>${cabecalhoCusto}<th>Preço</th><th>Saldo</th></tr>
-          </thead>
-          <tbody>${linhas}</tbody>
-        </table>`;
+        <div class="tabela-scroll">
+          <table>
+            <thead>
+              <tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Antes</th><th>Depois</th><th>Motivo</th><th>Usuário</th></tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
     }
 
-    document.getElementById('form-produto').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const msg = document.getElementById('msg-produto');
+    document.getElementById('btn-historico-mov').addEventListener('click', abrirHistoricoMovimentacoes);
+
+    // ---------- Pedidos ----------
+
+    const PRAZOS = ['00 - À vista', '07 dias', '14 dias', '21 dias', '28 dias', '30 dias'];
+    const MODOS = ['Boleto bancário', 'PIX', 'Dinheiro', 'Cartão'];
+    const TABELAS = ['Padrão'];
+    const FRETES = ['Destinatário', 'Emitente'];
+    const STATUS_PEDIDO = { para_faturar: 'Para faturar', faturado: 'Faturado', cancelado: 'Cancelado' };
+
+    let pedidoId = null;        // null = pedido novo
+    let pedidoStatus = 'para_faturar';
+    let pedidoCliente = null;   // cliente escolhido
+    let pedidoItens = [];       // itens em edição
+    let pedidoCab = {};         // dados do cabeçalho
+    let listaStatus = 'para_faturar';
+    let buscaClienteTimer = null;
+    let buscaPedidoTimer = null;
+    let resultadosClientes = [];
+    let resultadosProdutos = [];
+
+    const isoHoje = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
+    const dataHoje = () => new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+    function mostrarPedidos(tela) {
+      ['home', 'lista', 'form'].forEach((t) => {
+        document.getElementById('pedidos-' + t).classList.toggle('oculto', t !== tela);
+      });
+    }
+
+    function mostrarMsgPedido(texto, tipo = '') {
+      const msg = document.getElementById('msg-pedido');
+      msg.textContent = texto;
+      msg.className = 'msg ' + tipo;
+    }
+
+    function tabelaPedidos(lista) {
+      const linhas = lista.map((p) => `
+        <tr>
+          <td>#${p.id}</td>
+          <td>${esc(dataBR(p.criado_em))}</td>
+          <td>${esc(p.razao_social)}</td>
+          <td>${esc(p.documento || '—')}</td>
+          <td>${reais(p.valor_total)}</td>
+          <td><strong>${esc(STATUS_PEDIDO[p.status] || p.status)}</strong></td>
+          <td>${esc(p.vendedor || '')}</td>
+          <td><div class="acoes-linha"><button type="button" class="btn-pequeno" data-pedido-id="${p.id}">${p.status === 'para_faturar' ? 'Editar' : 'Ver'}</button> <button type="button" class="btn-pequeno escuro" data-espelho="${p.id}">Espelho</button></div></td>
+        </tr>`).join('');
+      return `
+        <div class="tabela-scroll">
+          <table>
+            <thead>
+              <tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>CNPJ/CPF</th><th>Valor</th><th>Status</th><th>Vendedor</th><th></th></tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function tabelaRanking(lista) {
+      if (lista.length === 0) return '<p class="ajuda">Nenhum pedido neste mês.</p>';
+      const linhas = lista.map((r, i) => `
+        <tr><td>${i + 1}º</td><td>${esc(r.nome)}</td><td>${numeroBR(r.pedidos)}</td><td>${reais(r.total)}</td></tr>`).join('');
+      return `
+        <div class="tabela-scroll">
+          <table>
+            <thead><tr><th>Posição</th><th>Vendedor</th><th>Pedidos</th><th>Total</th></tr></thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
+    }
+
+    async function carregarHomePedidos() {
+      mostrarPedidos('home');
+      const [historico, ranking] = await Promise.all([api('/pedidos?limite=10'), api('/pedidos/ranking')]);
+
+      document.getElementById('pedidos-historico').innerHTML = historico.ok
+        ? (historico.corpo.length ? tabelaPedidos(historico.corpo) : '<p class="ajuda">Nenhum pedido ainda.</p>')
+        : esc(historico.corpo.erro || 'Não foi possível carregar os pedidos.');
+
+      document.getElementById('pedidos-ranking').innerHTML = ranking.ok
+        ? tabelaRanking(ranking.corpo)
+        : esc(ranking.corpo.erro || 'Não foi possível carregar o ranking.');
+    }
+
+    async function carregarListaPedidos(status) {
+      listaStatus = status;
+      mostrarPedidos('lista');
+      document.getElementById('pl-titulo').textContent = status === 'faturado' ? 'Pedidos faturados' : 'Pedidos para faturar';
+      document.getElementById('pl-novo').classList.toggle('oculto', status !== 'para_faturar');
+
+      const q = document.getElementById('pl-busca').value.trim();
+      const area = document.getElementById('pl-tabela');
+      area.textContent = 'Carregando...';
+
+      const { ok, corpo } = await api(`/pedidos?status=${status}&q=${encodeURIComponent(q)}&limite=300`);
+      if (!ok) {
+        area.textContent = corpo.erro || 'Não foi possível carregar os pedidos.';
+        return;
+      }
+      const aviso = status === 'faturado' ? '<p class="ajuda">O faturamento será a próxima etapa.</p>' : '';
+      area.innerHTML = aviso + (corpo.length ? tabelaPedidos(corpo) : '<p class="ajuda">Nenhum pedido encontrado.</p>');
+    }
+
+    // Lê os campos do cabeçalho da tela para a memória, antes de redesenhar ou salvar
+    function guardarCabecalho() {
+      const valor = (id, atual) => {
+        const el = document.getElementById(id);
+        return el ? el.value : atual;
+      };
+      pedidoCab = {
+        ...pedidoCab,
+        pedido_cliente: valor('pf-pedido-cliente', pedidoCab.pedido_cliente),
+        prazo_pagamento: valor('pf-prazo', pedidoCab.prazo_pagamento),
+        modo_cobranca: valor('pf-modo', pedidoCab.modo_cobranca),
+        tabela_precos: valor('pf-tabela', pedidoCab.tabela_precos),
+        responsavel_frete: valor('pf-frete', pedidoCab.responsavel_frete),
+        previsao_entrega: valor('pf-previsao', pedidoCab.previsao_entrega),
+        observacoes: valor('pf-observacoes', pedidoCab.observacoes),
+      };
+    }
+
+    function renderCabecalho() {
+      const c = pedidoCliente || {};
+      const dis = pedidoStatus !== 'para_faturar' ? 'disabled' : '';
+      const sel = (lista, atual) => lista.map((o) => `<option ${o === atual ? 'selected' : ''}>${esc(o)}</option>`).join('');
+      const ro = (rotulo, valor) => `<label>${rotulo}<input type="text" value="${esc(valor || '')}" readonly></label>`;
+
+      document.getElementById('pf-aba-cabecalho').innerHTML = `
+        ${pedidoCliente ? '' : '<p class="ajuda">Pesquise e escolha o cliente acima para preencher os dados.</p>'}
+        <div id="pf-resultados-cab" class="resultados-busca"></div>
+        <div class="grade">
+          <label>Código do cliente<input type="text" id="pf-codigo-busca" value="${esc(c.codigo || '')}" placeholder="Código ou nome" autocomplete="off" ${dis}></label>
+          ${ro('Razão social', c.razao_social)}
+          ${ro('Nome fantasia', c.nome_fantasia)}
+          ${ro('CNPJ/CPF', c.documento)}
+          ${ro('Inscrição estadual', c.inscricao_estadual)}
+          ${ro('Cidade', c.cidade)}
+          ${ro('Rota', c.rota)}
+          ${ro('Vendedor', pedidoCab.vendedor)}
+          ${ro('Data de emissão', pedidoCab.emissao)}
+          <label>Pedido do cliente<input type="text" id="pf-pedido-cliente" value="${esc(pedidoCab.pedido_cliente || '')}" ${dis}></label>
+          <label>Prazo de pagamento<select id="pf-prazo" ${dis}>${sel(PRAZOS, pedidoCab.prazo_pagamento)}</select></label>
+          <label>Modo de cobrança<select id="pf-modo" ${dis}>${sel(MODOS, pedidoCab.modo_cobranca)}</select></label>
+          <label>Tabela de preços<select id="pf-tabela" ${dis}>${sel(TABELAS, pedidoCab.tabela_precos)}</select></label>
+          <label>Responsável pelo frete<select id="pf-frete" ${dis}>${sel(FRETES, pedidoCab.responsavel_frete)}</select></label>
+          <label>Previsão de entrega<input type="date" id="pf-previsao" value="${esc(pedidoCab.previsao_entrega || '')}" ${dis}></label>
+        </div>
+        <div class="acoes">
+          <button type="button" class="btn" data-ir="itens">Próximo: itens →</button>
+        </div>`;
+      ligarBuscaCliente(document.getElementById('pf-codigo-busca'), 'pf-resultados-cab');
+    }
+
+    // Desconto e preço de um item, com a mesma regra do servidor (maior faixa de cascata que cobre a quantidade)
+    function calcularLinhaUI(i) {
+      const q = Number(i.quantidade);
+      const faixas = (i.cascata || []).filter((f) => q >= Number(f.qtd_min) && (f.qtd_max === null || q <= Number(f.qtd_max)));
+      const pct = faixas.length
+        ? Math.max(...faixas.map((f) => Number(f.desconto_pct)))
+        : Number(i.desconto_produto || 0);
+      const unit = Number(i.preco_base) * (1 - pct / 100);
+      return { pct, unit, total: Math.round(q * unit * 100) / 100 };
+    }
+
+    function renderItens() {
+      const bloq = pedidoStatus !== 'para_faturar';
+      const total = pedidoItens.reduce((soma, i) => soma + calcularLinhaUI(i).total, 0);
+
+      const linhas = pedidoItens.map((i, idx) => {
+        const l = calcularLinhaUI(i);
+        return `
+          <tr>
+            <td>${esc(i.codigo || '')}</td>
+            <td>${esc(i.ean || '')}</td>
+            <td>${esc(i.descricao)}</td>
+            <td><input type="text" class="qtd-item" data-indice="${idx}" value="${esc(i.quantidade)}" ${bloq ? 'disabled' : ''}></td>
+            <td>${reais(l.unit)}</td>
+            <td>${numeroBR(l.pct)}%</td>
+            <td>${reais(l.total)}</td>
+            <td>${bloq ? '' : `<button type="button" class="btn-pequeno escuro" data-remover-item="${idx}">Remover</button>`}</td>
+          </tr>`;
+      }).join('');
+
+      document.getElementById('pf-aba-itens').innerHTML = `
+        <div class="topo-lista">
+          <button type="button" class="btn-pequeno escuro" data-ir="cabecalho">← Cabeçalho</button>
+          <h2 style="margin: 0;">Itens do pedido</h2>
+          ${bloq ? '' : '<button type="button" class="btn-mais" id="pf-mais" title="Adicionar produto">+</button>'}
+        </div>
+        ${pedidoItens.length
+          ? `<div class="tabela-scroll"><table>
+               <thead><tr><th>Código</th><th>EAN</th><th>Produto</th><th>Quantidade</th><th>Preço unitário</th><th>Desconto</th><th>Total</th><th></th></tr></thead>
+               <tbody>${linhas}</tbody>
+             </table></div>`
+          : '<p class="ajuda">Nenhum produto ainda. Clique no + para pesquisar e adicionar.</p>'}
+        <div class="resumo-estoque">
+          <div>Itens<strong>${numeroBR(pedidoItens.length)}</strong></div>
+          <div>Total do pedido<strong>${reais(total)}</strong></div>
+        </div>
+        <div class="acoes">
+          <button type="button" class="btn" data-ir="informacoes">Próximo: informações →</button>
+        </div>`;
+    }
+
+    function adicionarItemPedido(p, quantidade) {
+      const existente = pedidoItens.find((i) => i.produto_id === p.id);
+      if (existente) {
+        existente.quantidade = Number(existente.quantidade) + quantidade;
+      } else {
+        pedidoItens.push({
+          produto_id: p.id,
+          codigo: p.codigo,
+          ean: p.ean,
+          descricao: p.descricao,
+          quantidade,
+          preco_base: Number(p.preco),
+          desconto_produto: Number(p.desconto_pct || 0),
+          cascata: p.cascata || [],
+        });
+      }
+      fecharModal();
+      renderItens();
+      mostrarMsgPedido('Produto adicionado.', 'sucesso');
+    }
+
+    function abrirBuscaProduto() {
+      abrirJanela(`
+        <div class="modal-topo">
+          <h2>Adicionar produto</h2>
+          <button type="button" class="btn-pequeno escuro" data-fechar>Fechar</button>
+        </div>
+        <p class="ajuda">Pesquise pelo código do produto, EAN ou nome.</p>
+        <input type="text" id="bp-busca" class="busca-produto" placeholder="Código, EAN ou nome do produto">
+        <div id="bp-resultados">Digite para pesquisar.</div>`);
+      const campo = document.getElementById('bp-busca');
+      campo.focus();
+      campo.addEventListener('input', () => {
+        clearTimeout(buscaPedidoTimer);
+        buscaPedidoTimer = setTimeout(buscarProdutoParaPedido, 300);
+      });
+    }
+
+    async function buscarProdutoParaPedido() {
+      const q = document.getElementById('bp-busca').value.trim();
+      const area = document.getElementById('bp-resultados');
+      if (q.length < 2) {
+        area.textContent = 'Digite pelo menos 2 letras ou números.';
+        return;
+      }
+      area.textContent = 'Pesquisando...';
+
+      const { ok, corpo } = await api('/produtos?tipo=normal&q=' + encodeURIComponent(q));
+      if (!ok) {
+        area.textContent = corpo.erro || 'Não foi possível pesquisar.';
+        return;
+      }
+      if (corpo.length === 0) {
+        area.textContent = 'Nenhum produto encontrado.';
+        return;
+      }
+
+      resultadosProdutos = corpo;
+      const linhas = corpo.map((p, idx) => `
+        <tr>
+          <td>${esc(p.codigo || '')}</td>
+          <td>${esc(p.ean || '')}</td>
+          <td>${esc(p.descricao)}</td>
+          <td>${p.preco === null ? 'Sem preço' : reais(precoComDesconto(p.preco, p.desconto_pct))}</td>
+          <td>${numeroBR(Number(p.saldo) - Number(p.reservado))}</td>
+          <td><input type="text" class="bp-qtd" value="1" style="width: 70px;"></td>
+          <td><button type="button" class="btn-pequeno" data-add-produto="${idx}">Adicionar</button></td>
+        </tr>`).join('');
+
+      area.innerHTML = `
+        <div class="tabela-scroll">
+          <table>
+            <thead><tr><th>Código</th><th>EAN</th><th>Produto</th><th>Preço</th><th>Estoque atual</th><th>Qtd.</th><th></th></tr></thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderInformacoes() {
+      const area = document.getElementById('pf-aba-informacoes');
+      if (!pedidoCliente) {
+        area.innerHTML = '<p class="ajuda">Escolha um cliente para ver as informações.</p>';
+        return;
+      }
+      area.textContent = 'Carregando...';
+      carregarInformacoes();
+    }
+
+    async function carregarInformacoes() {
+      const area = document.getElementById('pf-aba-informacoes');
+      const id = pedidoCliente.id;
+      const [cli, ped] = await Promise.all([api('/clientes/' + id), api('/pedidos?cliente_id=' + id + '&limite=10')]);
+      if (!cli.ok) {
+        area.textContent = cli.corpo.erro || 'Não foi possível carregar o cliente.';
+        return;
+      }
+
+      const c = cli.corpo;
+      const campos = [
+        ['Código', c.codigo], ['Razão social', c.razao_social], ['Nome fantasia', c.nome_fantasia],
+        ['CNPJ/CPF', c.documento], ['Inscrição estadual', c.inscricao_estadual],
+        ['Telefone', c.telefone], ['Telefone 2', c.telefone_secundario], ['E-mail', c.email],
+        ['Endereço', enderecoTexto(c)], ['Bairro', c.bairro], ['Cidade', c.cidade], ['CEP', c.cep],
+        ['Rota', c.rota], ['Vendedor', c.nome_vendedor || 'Sem vendedor'],
+        ['Horário de recebimento', c.horario_recebimento], ['Ponto de referência', c.ponto_referencia],
+        ['Última compra', c.ultima_compra ? dataBR(c.ultima_compra) : ''],
+      ];
+      const pedidos = ped.ok && ped.corpo.length
+        ? tabelaPedidos(ped.corpo)
+        : '<p class="ajuda">Nenhum pedido deste cliente ainda.</p>';
+
+      area.innerHTML = `
+        <div class="grade">
+          ${campos.map(([rotulo, valor]) => `<div><strong>${esc(rotulo)}:</strong> ${esc(valor || '—')}</div>`).join('')}
+        </div>
+        <h4>Últimos pedidos</h4>
+        ${pedidos}
+        <h4>Observações do cadastro</h4>
+        <p>${esc(c.observacoes || '—')}</p>`;
+    }
+
+    function renderObservacoes() {
+      const bloq = pedidoStatus !== 'para_faturar' ? 'disabled' : '';
+      document.getElementById('pf-aba-observacoes').innerHTML = `
+        <label>Observações do pedido
+          <textarea id="pf-observacoes" rows="8" style="width: 100%; padding: 8px; border: 2px solid #111; border-radius: 6px; font-family: inherit;" ${bloq}>${esc(pedidoCab.observacoes || '')}</textarea>
+        </label>`;
+    }
+
+    function selecionarAbaPedido(aba) {
+      guardarCabecalho();
+      ['cabecalho', 'itens', 'informacoes', 'observacoes'].forEach((a) => {
+        document.getElementById('pf-aba-' + a).classList.toggle('oculto', a !== aba);
+      });
+      document.querySelectorAll('.aba-pedido').forEach((b) => b.classList.toggle('ativa', b.dataset.aba === aba));
+      if (aba === 'itens') renderItens();
+      if (aba === 'informacoes') renderInformacoes();
+    }
+
+    function escolherCliente(c) {
+      if (pedidoStatus !== 'para_faturar') return;
+      guardarCabecalho();
+      pedidoCliente = c;
+      document.getElementById('pf-resultados').innerHTML = '';
+      document.getElementById('pf-busca-cliente').value = '';
+      renderCabecalho();
+      renderInformacoes();
+    }
+
+    async function abrirFormPedido(id) {
+      pedidoId = id ? Number(id) : null;
+      pedidoCliente = null;
+      pedidoItens = [];
+      pedidoStatus = 'para_faturar';
+      let h = {};
+
+      if (pedidoId) {
+        const { ok, corpo } = await api('/pedidos/' + pedidoId);
+        if (!ok) return alert(corpo.erro || 'Não foi possível abrir o pedido.');
+        h = corpo;
+        pedidoStatus = corpo.status;
+        pedidoCliente = {
+          id: corpo.cliente_id, codigo: corpo.cliente_codigo, razao_social: corpo.razao_social,
+          nome_fantasia: corpo.nome_fantasia, documento: corpo.documento,
+          inscricao_estadual: corpo.inscricao_estadual, cidade: corpo.cidade, rota: corpo.rota,
+        };
+        pedidoItens = corpo.itens.map((i) => ({ ...i }));
+      }
+
+      pedidoCab = {
+        vendedor: h.vendedor || usuario.nome,
+        emissao: h.criado_em ? dataBR(h.criado_em).slice(0, 10) : dataHoje(),
+        pedido_cliente: h.pedido_cliente || '',
+        prazo_pagamento: h.prazo_pagamento || null,
+        modo_cobranca: h.modo_cobranca || null,
+        tabela_precos: h.tabela_precos || null,
+        responsavel_frete: h.responsavel_frete || null,
+        previsao_entrega: h.previsao_entrega ? String(h.previsao_entrega).slice(0, 10) : isoHoje(),
+        observacoes: h.observacoes || '',
+      };
+
+      document.getElementById('pf-titulo').textContent = pedidoId ? `Pedido #${pedidoId}` : 'Novo pedido';
+      document.getElementById('pf-busca-cliente').value = '';
+      document.getElementById('pf-resultados').innerHTML = '';
+      document.getElementById('pf-busca-cliente').disabled = pedidoStatus !== 'para_faturar';
+
+      renderCabecalho();
+      renderItens();
+      renderObservacoes();
+      document.getElementById('pf-aba-informacoes').innerHTML = '';
+      if (pedidoCliente) renderInformacoes();
+
+      const bloqueado = pedidoStatus !== 'para_faturar';
+      document.getElementById('pf-salvar').classList.toggle('oculto', bloqueado);
+      document.getElementById('pf-cancelar-pedido').classList.toggle('oculto', !pedidoId || bloqueado);
+      document.getElementById('pf-espelho').classList.toggle('oculto', !pedidoId);
+      mostrarMsgPedido(bloqueado ? 'Pedido faturado: somente leitura.' : '', '');
+
+      selecionarAbaPedido('cabecalho');
+      mostrarPedidos('form');
+      window.scrollTo(0, 0);
+    }
+
+    async function salvarPedidoForm() {
+      guardarCabecalho();
+      if (!pedidoCliente) return mostrarMsgPedido('Escolha o cliente.', 'erro');
+      if (pedidoItens.length === 0) return mostrarMsgPedido('Adicione pelo menos um produto.', 'erro');
+
+      const corpo = {
+        cliente_id: pedidoCliente.id,
+        ...pedidoCab,
+        itens: pedidoItens.map((i) => ({ produto_id: i.produto_id, quantidade: i.quantidade })),
+      };
+
+      mostrarMsgPedido('Salvando...');
+      const resposta = pedidoId
+        ? await api('/pedidos/' + pedidoId, { method: 'PUT', body: JSON.stringify(corpo) })
+        : await api('/pedidos', { method: 'POST', body: JSON.stringify(corpo) });
+
+      if (!resposta.ok) return mostrarMsgPedido(resposta.corpo.erro || 'Não foi possível salvar o pedido.', 'erro');
+
+      // Pedido salvo: fica aberto com o número, e as próximas gravações alteram este mesmo pedido
+      pedidoId = resposta.corpo.id;
+      pedidoStatus = 'para_faturar';
+      document.getElementById('pf-titulo').textContent = `Pedido nº ${pedidoId}`;
+      document.getElementById('pf-salvar').classList.remove('oculto');
+      document.getElementById('pf-cancelar-pedido').classList.remove('oculto');
+      document.getElementById('pf-espelho').classList.remove('oculto');
+      mostrarMsgPedido(`Pedido nº ${pedidoId} salvo com sucesso.`, 'sucesso');
+      window.scrollTo(0, 0);
+    }
+
+    async function cancelarPedidoForm() {
+      if (!pedidoId) return;
+      if (!confirm(`Cancelar o pedido #${pedidoId}? O estoque reservado volta a ficar disponível.`)) return;
+      const resposta = await api(`/pedidos/${pedidoId}/excluir`, { method: 'POST' });
+      if (!resposta.ok) return mostrarMsgPedido(resposta.corpo.erro || 'Não foi possível cancelar.', 'erro');
+      carregarListaPedidos('para_faturar');
+    }
+
+    // Botões de início, lista e formulário
+    document.getElementById('sq-fazer').addEventListener('click', () => carregarListaPedidos('para_faturar'));
+    document.getElementById('sq-faturar').addEventListener('click', () => carregarListaPedidos('faturado'));
+    document.getElementById('pl-voltar').addEventListener('click', carregarHomePedidos);
+    document.getElementById('pf-voltar').addEventListener('click', carregarHomePedidos);
+    document.getElementById('pl-novo').addEventListener('click', () => abrirFormPedido(null));
+    document.getElementById('pl-busca').addEventListener('input', () => {
+      clearTimeout(buscaPedidoTimer);
+      buscaPedidoTimer = setTimeout(() => carregarListaPedidos(listaStatus), 300);
+    });
+    document.getElementById('pf-salvar').addEventListener('click', salvarPedidoForm);
+    document.getElementById('pf-cancelar-pedido').addEventListener('click', cancelarPedidoForm);
+    document.getElementById('pf-espelho').addEventListener('click', () => {
+      baixarArquivo(`/pedidos/${pedidoId}/espelho`, `Espelho_Pedido_${pedidoId}.pdf`);
+    });
+    document.querySelectorAll('.aba-pedido').forEach((b) => {
+      b.addEventListener('click', () => selecionarAbaPedido(b.dataset.aba));
+    });
+
+    // Busca de cliente: serve à caixa de cima e ao campo Código do cliente do cabeçalho
+    function ligarBuscaCliente(campo, areaId) {
+      if (!campo) return;
+      let timer = null;
+      campo.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = setTimeout(async () => {
+        const q = campo.value.trim();
+        const area = document.getElementById(areaId);
+        if (q.length < 2) {
+          area.innerHTML = '';
+          return;
+        }
+        area.innerHTML = '<p class="ajuda" style="padding: 10px;">Pesquisando...</p>';
+        let resposta;
+        try {
+          resposta = await api('/buscar-clientes?q=' + encodeURIComponent(q));
+        } catch (erroRede) {
+          console.error('Erro ao pesquisar clientes:', erroRede);
+          area.innerHTML = `<p class="ajuda" style="padding: 10px;">Não consegui falar com o servidor: ${esc(erroRede.message)}</p>`;
+          return;
+        }
+        const { ok, corpo } = resposta;
+        console.log('buscar-clientes:', ok, corpo);
+        if (!ok || !Array.isArray(corpo)) {
+          const motivo = (corpo && corpo.erro) || 'resposta inesperada do servidor';
+          area.innerHTML = `<p class="ajuda" style="padding: 10px;">Erro na pesquisa: ${esc(motivo)}</p>`;
+          return;
+        }
+        resultadosClientes = corpo;
+        area.innerHTML = corpo.length
+          ? corpo.map((c, idx) => `<button type="button" data-escolher-cliente="${idx}">${esc(c.codigo || '')} — ${esc(c.razao_social)} · ${esc(c.documento || 'sem CNPJ/CPF')}</button>`).join('')
+          : '<p class="ajuda" style="padding: 10px;">Nenhum cliente encontrado.</p>';
+        }, 300);
+      });
+    }
+
+    ligarBuscaCliente(document.getElementById('pf-busca-cliente'), 'pf-resultados');
+
+    // Ações dentro do formulário (botões que são redesenhados)
+    document.getElementById('pedidos-form').addEventListener('click', (event) => {
+      const escolha = event.target.closest('[data-escolher-cliente]');
+      if (escolha) return escolherCliente(resultadosClientes[escolha.dataset.escolherCliente]);
+
+      const ir = event.target.closest('[data-ir]');
+      if (ir) return selecionarAbaPedido(ir.dataset.ir);
+
+      if (event.target.closest('#pf-mais')) return abrirBuscaProduto();
+
+      const remover = event.target.closest('[data-remover-item]');
+      if (remover && pedidoStatus === 'para_faturar') {
+        pedidoItens.splice(Number(remover.dataset.removerItem), 1);
+        renderItens();
+      }
+    });
+
+    document.getElementById('pedidos-form').addEventListener('change', (event) => {
+      if (!event.target.classList.contains('qtd-item')) return;
+      const idx = Number(event.target.dataset.indice);
+      const quantidade = lerNumero(event.target.value);
+      if (!quantidade || quantidade <= 0) {
+        mostrarMsgPedido('Informe uma quantidade maior que zero.', 'erro');
+        renderItens();
+        return;
+      }
+      pedidoItens[idx].quantidade = quantidade;
+      renderItens();
+    });
+
+    // Produto escolhido na busca da janela: adiciona com a quantidade digitada
+    document.addEventListener('click', (event) => {
+      const botao = event.target.closest('[data-add-produto]');
+      if (botao) {
+        const p = resultadosProdutos[botao.dataset.addProduto];
+        const quantidade = lerNumero(botao.closest('tr').querySelector('.bp-qtd').value);
+        if (!quantidade || quantidade <= 0) return alert('Informe uma quantidade maior que zero.');
+        return adicionarItemPedido(p, quantidade);
+      }
+
+      const espelho = event.target.closest('[data-espelho]');
+      if (espelho) return baixarArquivo(`/pedidos/${espelho.dataset.espelho}/espelho`, `Espelho_Pedido_${espelho.dataset.espelho}.pdf`);
+
+      const pedido = event.target.closest('[data-pedido-id]');
+      if (pedido) abrirFormPedido(pedido.dataset.pedidoId);
+    });
+
+    // ---------- Produtos: pesquisa e cards ----------
+
+    let listaProdutos = [];
+
+    function cardProduto(p) {
+      const sub = [p.familia, p.subfamilia].filter(Boolean).join(' › ') || 'Sem família';
+      if (ehBonificadoNome(p.descricao)) return cardBonificado(p, sub);
+      const temDesconto = Number(p.desconto_pct) > 0 && p.preco !== null;
+      let precoHTML;
+      if (p.preco === null) {
+        precoHTML = '<span class="preco-bruto">Sem preço</span>';
+      } else if (temDesconto) {
+        precoHTML = `
+          <span class="preco-bruto"><s>${reais(p.preco)}</s></span>
+          <span class="preco-final">${reais(precoComDesconto(p.preco, p.desconto_pct))}</span>
+          <span class="badge-desc">-${numeroBR(p.desconto_pct)}%</span>`;
+      } else {
+        precoHTML = `<span class="preco-final">${reais(p.preco)}</span>`;
+      }
+
+      const atual = Number(p.saldo) - Number(p.reservado);
+
+      return `
+        <article class="card-produto ${p.ativo ? '' : 'inativo'}" data-id="${p.id}">
+          <div class="card-imagem">
+            ${p.imagem ? `<img src="${SERVIDOR}${esc(p.imagem)}" alt="">` : 'Sem imagem'}
+          </div>
+          <div class="card-corpo">
+            <div class="card-titulo">${esc(p.descricao)}</div>
+            <div class="card-sub">${esc(sub)}</div>
+            <div class="preco-linha">${precoHTML}</div>
+            <div class="card-estoque">
+              <div>Peso por unidade: <strong>${p.peso_kg ? numeroBR(p.peso_kg) + ' kg' : 'SEM PESO'}</strong></div>
+              <div>Estoque: <strong>${numeroBR(p.saldo)}</strong></div>
+              <div>Reservado: <strong>${numeroBR(p.reservado)}</strong></div>
+              <div>Estoque atual: <strong>${numeroBR(atual)}</strong></div>
+            </div>
+            ${p.ativo ? '' : '<span class="badge-inativo">Inativo</span>'}
+          </div>
+        </article>`;
+    }
+
+    async function carregarProdutos() {
+      const q = document.getElementById('busca').value.trim();
+      const grade = document.getElementById('grade-produtos');
+      const msg = document.getElementById('msg-produtos');
+      msg.textContent = '';
+
+      const { ok, corpo } = await api('/produtos?tipo=' + tipoProdutos + '&q=' + encodeURIComponent(q));
+      if (!ok) {
+        grade.textContent = corpo.erro || 'Não foi possível carregar os produtos.';
+        return;
+      }
+
+      listaProdutos = corpo;
+      carregarCategorias();
+      if (corpo.length === 0) {
+        grade.innerHTML = q ? '<p>Nenhum produto encontrado para esta pesquisa.</p>' : '<p>Nenhum produto cadastrado ainda.</p>';
+        return;
+      }
+      grade.innerHTML = corpo.map(cardProduto).join('');
+    }
+
+    document.getElementById('busca').addEventListener('input', () => {
+      clearTimeout(buscaTimer);
+      buscaTimer = setTimeout(carregarProdutos, 300);
+    });
+
+    document.getElementById('grade-produtos').addEventListener('click', (event) => {
+      const card = event.target.closest('.card-produto');
+      if (card) abrirProduto(card.dataset.id);
+    });
+
+    document.getElementById('btn-novo-produto').addEventListener('click', () => abrirModal(null));
+
+    // Produtos normais ou bonificações (descrição começa com BON ou BRINDE)
+    let tipoProdutos = 'normal';
+    const ehBonificadoNome = (descricao) => /^(BON|BRINDE)/i.test(String(descricao || '').trim());
+
+    document.querySelectorAll('.aba-prod').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        tipoProdutos = botao.dataset.tipo;
+        document.querySelectorAll('.aba-prod').forEach((b) => b.classList.toggle('ativa', b === botao));
+        atualizarBotoesProdutos();
+        carregarProdutos();
+      });
+    });
+
+    function atualizarBotoesProdutos() {
+      const bon = tipoProdutos === 'bonificado';
+      document.getElementById('btn-novo-produto').title = bon
+        ? 'Cadastrar bonificação (descrição começando com BON ou BRINDE)'
+        : 'Cadastrar produto';
+      document.getElementById('btn-repor-bon').classList.toggle('oculto', !(bon && TEM('ajustar_estoque')));
+    }
+
+    function cardBonificado(p, sub) {
+      return `
+        <article class="card-produto card-bon ${p.ativo ? '' : 'inativo'}" data-id="${p.id}">
+          <div class="card-imagem">
+            ${p.imagem ? `<img src="${SERVIDOR}${esc(p.imagem)}" alt="">` : 'Sem imagem'}
+          </div>
+          <div class="card-corpo">
+            <div class="card-titulo">${esc(p.descricao)}</div>
+            <div class="card-sub">${esc(sub)}</div>
+            <div class="card-estoque">
+              <div>Produto normal: <strong>${esc(p.base_descricao || 'não vinculado')}</strong></div>
+              <div>Meta: <strong>${numeroBR(p.estoque_meta ?? 100)}</strong></div>
+              <div>Saldo virtual: <strong>${numeroBR(p.saldo)}</strong></div>
+              <div>Reservado: <strong>${numeroBR(p.reservado)}</strong></div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    // Sugestões de família e subfamília já usadas
+    async function carregarCategorias() {
+      const { ok, corpo } = await api('/categorias-produtos');
+      if (!ok) return;
+      document.getElementById('lista-familias').innerHTML = corpo.familias.map((f) => `<option value="${esc(f)}">`).join('');
+      document.getElementById('lista-subfamilias').innerHTML = corpo.subfamilias.map((f) => `<option value="${esc(f)}">`).join('');
+    }
+
+    // Reposição: mostra o que vai sair do produto normal, pede confirmação e grava
+    async function reporBonificados() {
+      const { ok, corpo } = await api('/bonificados/reposicao');
+      if (!ok) return mostrarMsgProdutos(corpo.erro || 'Não foi possível calcular a reposição.', 'erro');
+
+      const prontos = corpo.filter((r) => r.status === 'ok');
+      const travados = corpo.filter((r) => r.status !== 'ok');
+      if (prontos.length === 0 && travados.length === 0) {
+        return mostrarMsgProdutos('Todos os bonificados já estão na meta.', 'sucesso');
+      }
+      if (prontos.length === 0) {
+        return mostrarMsgProdutos(`Nada para repor agora. ${travados.length} bonificado(s) com problema: confira o cadastro.`, 'erro');
+      }
+
+      const linhas = prontos.map((r) => `${r.descricao}: tira ${numeroBR(r.falta)} de ${r.base_descricao}`).join('\n');
+      const avisos = travados.map((r) => `${r.descricao}: ${r.status === 'sem_base' ? 'sem produto normal vinculado' : 'produto normal sem saldo suficiente'}`).join('\n');
+      const pergunta = `Repor bonificados para a meta?\n\n${linhas}${avisos ? '\n\nNão será reposto:\n' + avisos : ''}`;
+      if (!confirm(pergunta)) return;
+
+      const resposta = await api('/bonificados/repor', { method: 'POST' });
+      mostrarMsgProdutos(resposta.ok ? resposta.corpo.mensagem : (resposta.corpo.erro || 'Não foi possível repor.'), resposta.ok ? 'sucesso' : 'erro');
+      carregarProdutos();
+    }
+
+    document.getElementById('btn-repor-bon').addEventListener('click', reporBonificados);
+
+    async function abrirProduto(id) {
+      const { ok, corpo } = await api('/produtos/' + id);
+      if (!ok) {
+        document.getElementById('msg-produtos').textContent = corpo.erro || 'Não foi possível abrir o produto.';
+        document.getElementById('msg-produtos').className = 'msg erro';
+        return;
+      }
+      abrirModal(corpo);
+    }
+
+    // ---------- Janela de produto (cadastro, edição e estoque) ----------
+
+    function fecharModal() {
+      produtoAberto = null;
+      const existente = document.getElementById('modal-fundo');
+      if (existente) existente.remove();
+    }
+
+    function linhaCascata(f = {}) {
+      return `
+        <div class="linha-cascata">
+          <label>De (unidades)<input type="text" class="c-min" value="${esc(f.qtd_min ?? '')}"></label>
+          <label>Até (vazio = acima de)<input type="text" class="c-max" value="${esc(f.qtd_max ?? '')}"></label>
+          <label>Desconto (%)<input type="text" class="c-pct" value="${esc(f.desconto_pct ?? '')}"></label>
+          <span class="previa-preco"></span>
+          <button type="button" class="btn-pequeno escuro c-remover">Remover</button>
+        </div>`;
+    }
+
+    function atualizarPrevias() {
+      const preco = lerNumero(document.getElementById('pm-preco')?.value);
+      document.querySelectorAll('.linha-cascata').forEach((linha) => {
+        const pct = lerNumero(linha.querySelector('.c-pct').value);
+        const span = linha.querySelector('.previa-preco');
+        span.textContent = preco !== null && pct !== null && pct >= 0 && pct <= 100
+          ? 'Preço: ' + reais(precoComDesconto(preco, pct))
+          : '';
+      });
+    }
+
+    function lerCascataDOM() {
+      return [...document.querySelectorAll('.linha-cascata')]
+        .map((l) => ({
+          qtd_min: l.querySelector('.c-min').value.trim(),
+          qtd_max: l.querySelector('.c-max').value.trim(),
+          desconto_pct: l.querySelector('.c-pct').value.trim(),
+        }))
+        .filter((f) => f.qtd_min !== '' || f.desconto_pct !== '');
+    }
+
+    function secaoEstoqueHTML(p) {
+      const atual = Number(p.saldo) - Number(p.reservado);
+      const podeMovimentar = TEM('ajustar_estoque');
+      const podeReservar = TEM('bater_pedido');
+
+      const reservasHTML = (p.reservas || []).length
+        ? p.reservas.map((r) => `
+            <div class="linha-reserva">
+              <span>${numeroBR(r.quantidade)} un. — ${esc(r.descricao || 'Sem descrição')}</span>
+              ${podeReservar ? `<button type="button" class="btn-pequeno escuro" data-liberar="${r.id}">Liberar</button>` : ''}
+            </div>`).join('')
+        : '<p class="ajuda">Nenhuma reserva ativa.</p>';
+
+      return `
+        <div class="bloco">
+          <h4>Estoque</h4>
+          ${/^(BON|BRINDE)/i.test(p.descricao || '') ? `<p class="ajuda">Estoque virtual: a reposição devolve este saldo para ${numeroBR(p.estoque_meta ?? 100)} e tira a diferença do produto normal.</p>` : ''}
+          <div class="resumo-estoque">
+            <div>Estoque<strong>${numeroBR(p.saldo)}</strong></div>
+            <div>Reservado<strong>${numeroBR(p.reservado)}</strong></div>
+            <div>Estoque atual<strong>${numeroBR(atual)}</strong></div>
+          </div>
+
+          ${podeMovimentar ? `
+          <div class="grade">
+            <label>Tipo
+              <select id="mv-tipo">
+                <option value="entrada">Entrada</option>
+                <option value="saida">Saída</option>
+                <option value="ajuste">Ajuste de contagem</option>
+              </select>
+            </label>
+            <label>Quantidade<input type="text" id="mv-quantidade" placeholder="Ex.: 10"></label>
+            <label class="campo-largo">Motivo (obrigatório)<input type="text" id="mv-motivo"></label>
+          </div>
+          <div class="acoes"><button type="button" class="btn" id="mv-registrar">Registrar movimentação</button><span id="msg-mv" class="msg"></span></div>
+          ` : ''}
+
+          ${podeReservar ? `
+          <h4>Reservar (pedido não pago)</h4>
+          <div class="grade">
+            <label>Quantidade<input type="text" id="rv-quantidade" placeholder="Ex.: 30"></label>
+            <label>Descrição (cliente ou pedido)<input type="text" id="rv-descricao"></label>
+          </div>
+          <div class="acoes"><button type="button" class="btn" id="rv-criar">Reservar</button><span id="msg-rv" class="msg"></span></div>
+          ` : ''}
+
+          <h4>Reservas ativas</h4>
+          <div id="lista-reservas">${reservasHTML}</div>
+
+          <h4>Histórico</h4>
+          <div id="historico-produto">Carregando...</div>
+        </div>`;
+    }
+
+    function abrirModal(produto) {
+      fecharModal();
+      produtoAberto = produto;
+
+      const ehNovo = !produto;
+      const p = produto || {};
+      const podePrecos = TEM('ajustar_precos');
+      const podeDados = TEM('cadastrar_produto');
+      const podeExcluir = TEM('remover_produto') && !ehNovo;
+      const podeSalvar = ehNovo ? podeDados : (podeDados || podePrecos);
+
+      const fundo = document.createElement('div');
+      fundo.className = 'modal-fundo';
+      fundo.id = 'modal-fundo';
+      fundo.innerHTML = `
+        <div class="modal">
+          <div class="modal-topo">
+            <h2>${ehNovo ? 'Cadastrar produto' : esc(p.descricao)}</h2>
+            <button type="button" class="btn-pequeno escuro" id="modal-fechar">Fechar</button>
+          </div>
+
+          <form id="form-produto-modal">
+            <div class="modal-colunas">
+              <div>
+                <div class="preview-imagem" id="preview-imagem">
+                  ${p.imagem ? `<img src="${SERVIDOR}${esc(p.imagem)}" alt="">` : 'Sem imagem'}
+                </div>
+                <input type="file" id="pm-imagem" accept="image/jpeg,image/png,image/webp" ${podeDados ? '' : 'disabled'}>
+                <p class="ajuda">JPG, PNG ou WebP, até 3 MB.</p>
+              </div>
+
+              <div>
+                <div class="grade">
+                  <label>Descrição *<input type="text" id="pm-descricao" value="${esc(p.descricao)}" ${podeDados ? '' : 'disabled'} required></label>
+                  <label>Código interno<input type="text" id="pm-codigo" value="${esc(p.codigo)}" ${podeDados ? '' : 'disabled'}></label>
+                  <label>EAN (código de barras)<input type="text" id="pm-ean" value="${esc(p.ean)}" ${podeDados ? '' : 'disabled'}></label>
+                  <label>Marca (grupo)<input type="text" id="pm-grupo" value="${esc(p.grupo)}" ${podeDados ? '' : 'disabled'}></label>
+                  <label>Família (ex.: Ração)<input type="text" id="pm-familia" list="lista-familias" value="${esc(p.familia)}" ${podeDados ? '' : 'disabled'}></label>
+                  <label>Subfamília (ex.: Gato)<input type="text" id="pm-subfamilia" list="lista-subfamilias" value="${esc(p.subfamilia)}" ${podeDados ? '' : 'disabled'}></label>
+                  <label>Unidade
+                    <select id="pm-unidade" ${podeDados ? '' : 'disabled'}>
+                      <option value="">Selecione</option>
+                      ${['UN', 'KG', 'SC', 'FD', 'PCT', 'CX', 'PC', 'L'].map((u) => `<option ${p.unidade === u ? 'selected' : ''}>${u}</option>`).join('')}
+                    </select>
+                  </label>
+                  <label>Peso por unidade (kg) *<input type="text" id="pm-peso" value="${p.peso_kg ?? ''}" placeholder="Ex.: 15" ${podeDados ? '' : 'disabled'}></label>
+                  <label>Status
+                    <select id="pm-ativo" ${podeDados ? '' : 'disabled'}>
+                      <option value="1" ${p.ativo === 0 ? '' : 'selected'}>Ativo</option>
+                      <option value="0" ${p.ativo === 0 ? 'selected' : ''}>Inativo</option>
+                    </select>
+                  </label>
+                  ${ehNovo && TEM('ajustar_estoque') ? `<label>Estoque inicial<input type="text" id="pm-saldo-inicial" placeholder="0"></label>` : ''}
+                </div>
+
+                <h4>Preços</h4>
+                <div class="grade">
+                  <label>Preço de venda (R$)<input type="text" id="pm-preco" value="${p.preco ?? ''}" ${ehNovo || podePrecos ? '' : 'disabled'}></label>
+                  <label>Desconto (%)<input type="text" id="pm-desconto" value="${p.desconto_pct ?? ''}" ${podePrecos ? '' : 'disabled'}></label>
+                  ${podePrecos ? `<label>Custo (R$)<input type="text" id="pm-custo" value="${p.custo ?? ''}"></label>` : ''}
+                </div>
+
+                <h4>Cascata (faixas por quantidade)</h4>
+                <p class="ajuda">Ex.: de 1 a 10 unidades, 0%; de 11 a 20, 12%. Deixe "até" vazio para "acima de".</p>
+                <div id="cascata-lista"></div>
+                <button type="button" class="btn-pequeno escuro" id="cascata-add" ${podePrecos ? '' : 'disabled'}>+ Adicionar faixa</button>
+              </div>
+            </div>
+
+            ${/^(BON|BRINDE)/i.test(p.descricao || '') ? `<p class="ajuda">Produto normal relacionado: <strong>${esc(p.base_descricao || 'não encontrado (cadastre o produto normal com o mesmo nome)')}</strong></p>` : ''}
+            <div class="acoes">
+              ${podeSalvar ? '<button type="submit" class="btn">Salvar</button>' : ''}
+              ${podeExcluir ? '<button type="button" class="btn-pequeno escuro" id="pm-excluir">Excluir produto</button>' : ''}
+              <span id="msg-modal" class="msg"></span>
+            </div>
+          </form>
+
+          ${ehNovo ? '' : secaoEstoqueHTML(p)}
+        </div>`;
+
+      document.body.appendChild(fundo);
+
+      const cascata = p.cascata || [];
+      document.getElementById('cascata-lista').innerHTML = cascata.length
+        ? cascata.map((f) => linhaCascata(f)).join('')
+        : '<p class="ajuda sem-faixas">Nenhuma faixa cadastrada.</p>';
+
+      ligarModal(ehNovo ? null : p.id);
+      atualizarPrevias();
+      if (!ehNovo) carregarHistoricoProduto(p.id);
+    }
+
+    // Sugere o peso a partir do nome: "CANJIQUINHA 25 KG" -> 25; "500 G" -> 0,5
+    function pesoDoNome(descricao) {
+      const achados = [...String(descricao || '').matchAll(/(\d+(?:[.,]\d+)?)\s*(KG|GR|G)\b/gi)];
+      if (achados.length === 0) return null;
+      const ultimo = achados[achados.length - 1];
+      const n = Number(ultimo[1].replace(',', '.'));
+      return ultimo[2].toUpperCase() === 'KG' ? n : n / 1000;
+    }
+
+    function ligarModal(idProduto) {
+      const fundo = document.getElementById('modal-fundo');
+
+      // Peso sugerido pelo nome do produto, só quando o campo de peso ainda está vazio
+      const campoDescricao = document.getElementById('pm-descricao');
+      const campoPeso = document.getElementById('pm-peso');
+      if (campoDescricao && campoPeso) {
+        const sugerir = () => {
+          if (campoPeso.value.trim() !== '') return;
+          const sugerido = pesoDoNome(campoDescricao.value);
+          if (sugerido) campoPeso.value = String(sugerido).replace('.', ',');
+        };
+        sugerir();
+        campoDescricao.addEventListener('change', sugerir);
+      }
+
+      document.getElementById('modal-fechar').addEventListener('click', fecharModal);
+      fundo.addEventListener('click', (event) => {
+        if (event.target === fundo) fecharModal();
+      });
+
+      // Previa de preço nas faixas de cascata, conforme a digitação
+      fundo.addEventListener('input', (event) => {
+        if (event.target.closest('#form-produto-modal')) atualizarPrevias();
+      });
+
+      document.getElementById('cascata-add').addEventListener('click', () => {
+        const lista = document.getElementById('cascata-lista');
+        lista.querySelector('.sem-faixas')?.remove();
+        lista.insertAdjacentHTML('beforeend', linhaCascata());
+        atualizarPrevias();
+      });
+
+      document.getElementById('cascata-lista').addEventListener('click', (event) => {
+        if (event.target.classList.contains('c-remover')) {
+          event.target.closest('.linha-cascata').remove();
+          atualizarPrevias();
+        }
+      });
+
+      // Campo de imagem: mostra a prévia antes de salvar
+      const inputImagem = document.getElementById('pm-imagem');
+      inputImagem.addEventListener('change', () => {
+        const arquivo = inputImagem.files[0];
+        const preview = document.getElementById('preview-imagem');
+        if (arquivo) {
+          preview.innerHTML = `<img src="${URL.createObjectURL(arquivo)}" alt="">`;
+        }
+      });
+
+      document.getElementById('form-produto-modal').addEventListener('submit', (event) => {
+        event.preventDefault();
+        salvarProduto(idProduto);
+      });
+
+      const botaoExcluir = document.getElementById('pm-excluir');
+      if (botaoExcluir) {
+        botaoExcluir.addEventListener('click', () => excluirProduto(idProduto));
+      }
+
+      const botaoMovimentar = document.getElementById('mv-registrar');
+      if (botaoMovimentar) botaoMovimentar.addEventListener('click', () => registrarMovimento(idProduto));
+
+      const botaoReservar = document.getElementById('rv-criar');
+      if (botaoReservar) botaoReservar.addEventListener('click', () => criarReserva(idProduto));
+
+      document.getElementById('lista-reservas').addEventListener('click', (event) => {
+        const botao = event.target.closest('[data-liberar]');
+        if (botao) liberarReserva(botao.dataset.liberar, idProduto);
+      });
+    }
+
+    async function salvarProduto(idProduto) {
+      const msg = document.getElementById('msg-modal');
       msg.textContent = 'Salvando...';
       msg.className = 'msg';
 
-      const { ok, corpo } = await api('/produtos', {
-        method: 'POST',
-        body: JSON.stringify({
-          descricao: document.getElementById('p-descricao').value,
-          codigo: document.getElementById('p-codigo').value,
-          ean: document.getElementById('p-ean').value,
-          grupo: document.getElementById('p-grupo').value,
-          unidade: document.getElementById('p-unidade').value,
-          preco: document.getElementById('p-preco').value,
-          custo: document.getElementById('p-custo').value,
-        }),
-      });
+      const formData = new FormData();
+      const campos = {
+        descricao: document.getElementById('pm-descricao').value,
+        codigo: document.getElementById('pm-codigo').value,
+        ean: document.getElementById('pm-ean').value,
+        grupo: document.getElementById('pm-grupo').value,
+        familia: document.getElementById('pm-familia').value,
+        subfamilia: document.getElementById('pm-subfamilia').value,
+        unidade: document.getElementById('pm-unidade').value,
+        peso_kg: document.getElementById('pm-peso').value,
+        ativo: document.getElementById('pm-ativo').value,
+        preco: document.getElementById('pm-preco').value,
+        desconto_pct: document.getElementById('pm-desconto').value,
+        cascata: JSON.stringify(lerCascataDOM()),
+      };
+      if (document.getElementById('pm-custo')) campos.custo = document.getElementById('pm-custo').value;
+      if (document.getElementById('pm-saldo-inicial')) campos.saldo_inicial = document.getElementById('pm-saldo-inicial').value;
+
+      Object.entries(campos).forEach(([nome, valor]) => formData.append(nome, valor));
+
+      const arquivo = document.getElementById('pm-imagem').files[0];
+      if (arquivo) formData.append('imagem', arquivo);
+
+      const { ok, corpo } = idProduto
+        ? await apiForm('/produtos/' + idProduto, 'PUT', formData)
+        : await apiForm('/produtos', 'POST', formData);
 
       if (!ok) {
-        msg.textContent = corpo.erro || 'Não foi possível cadastrar.';
+        msg.textContent = corpo.erro || 'Não foi possível salvar.';
         msg.className = 'msg erro';
         return;
       }
 
-      event.target.reset();
-      msg.textContent = corpo.mensagem;
-      msg.className = 'msg sucesso';
+      fecharModal();
+      mostrarMsgProdutos(corpo.mensagem, 'sucesso');
       carregarProdutos();
-    });
+    }
 
-    // ---------- Estoque ----------
+    function mostrarMsgProdutos(texto, tipo = '') {
+      const msg = document.getElementById('msg-produtos');
+      msg.textContent = texto;
+      msg.className = 'msg ' + tipo;
+    }
 
-    async function carregarEstoque() {
-      const { ok, corpo: produtos } = await api('/produtos');
-      const lista = document.getElementById('lista-estoque');
-
-      if (!ok) {
-        lista.textContent = produtos.erro || 'Não foi possível carregar o estoque.';
+    async function excluirProduto(id) {
+      const nome = produtoAberto ? produtoAberto.descricao : 'este produto';
+      const motivo = prompt(`Motivo para excluir "${nome}":`);
+      if (!motivo || !motivo.trim()) {
+        document.getElementById('msg-modal').textContent = 'Exclusão cancelada: é preciso informar o motivo.';
+        document.getElementById('msg-modal').className = 'msg erro';
         return;
       }
 
-      const select = document.getElementById('e-produto');
-      select.innerHTML = '<option value="">Selecione um produto</option>' +
-        produtos.map((p) => `<option value="${p.id}">${esc(p.descricao)}</option>`).join('');
+      const { ok, corpo } = await api(`/produtos/${id}/excluir`, {
+        method: 'POST',
+        body: JSON.stringify({ motivo }),
+      });
 
-      if (produtos.length === 0) {
-        lista.textContent = 'Nenhum produto cadastrado ainda.';
-      } else {
-        const linhas = produtos.map((p) => `
-          <tr>
-            <td>${esc(p.codigo)}</td>
-            <td>${esc(p.descricao)}</td>
-            <td>${esc(p.unidade)}</td>
-            <td><strong>${Number(p.saldo).toLocaleString('pt-BR')}</strong></td>
-            <td><button class="btn-pequeno" data-excluir="${p.id}" data-nome="${esc(p.descricao)}">Excluir</button></td>
-          </tr>`).join('');
-
-        lista.innerHTML = `
-          <table>
-            <thead>
-              <tr><th>Código</th><th>Descrição</th><th>Unidade</th><th>Saldo</th><th>Ação</th></tr>
-            </thead>
-            <tbody>${linhas}</tbody>
-          </table>`;
+      if (!ok) {
+        document.getElementById('msg-modal').textContent = corpo.erro || 'Não foi possível excluir.';
+        document.getElementById('msg-modal').className = 'msg erro';
+        return;
       }
 
-      carregarHistorico();
+      fecharModal();
+      mostrarMsgProdutos(corpo.mensagem, 'sucesso');
+      carregarProdutos();
     }
 
-    async function carregarHistorico() {
-      const lista = document.getElementById('lista-historico');
-      const { ok, corpo } = await api('/movimentacoes');
+    // Movimentação de estoque: atualiza a janela do produto depois de registrar
+    async function registrarMovimento(id) {
+      const msg = document.getElementById('msg-mv');
+      const { ok, corpo } = await api('/estoque/movimentar', {
+        method: 'POST',
+        body: JSON.stringify({
+          produto_id: id,
+          tipo: document.getElementById('mv-tipo').value,
+          quantidade: document.getElementById('mv-quantidade').value,
+          motivo: document.getElementById('mv-motivo').value,
+        }),
+      });
 
+      if (!ok) {
+        msg.textContent = corpo.erro || 'Não foi possível registrar.';
+        msg.className = 'msg erro';
+        return;
+      }
+      await reabrirProduto(id, corpo.mensagem);
+    }
+
+    async function criarReserva(id) {
+      const msg = document.getElementById('msg-rv');
+      const { ok, corpo } = await api(`/produtos/${id}/reservas`, {
+        method: 'POST',
+        body: JSON.stringify({
+          quantidade: document.getElementById('rv-quantidade').value,
+          descricao: document.getElementById('rv-descricao').value,
+        }),
+      });
+
+      if (!ok) {
+        msg.textContent = corpo.erro || 'Não foi possível reservar.';
+        msg.className = 'msg erro';
+        return;
+      }
+      await reabrirProduto(id, corpo.mensagem);
+    }
+
+    async function liberarReserva(idReserva, idProduto) {
+      const { ok, corpo } = await api(`/reservas/${idReserva}/liberar`, { method: 'POST' });
+      await reabrirProduto(idProduto, ok ? corpo.mensagem : (corpo.erro || 'Não foi possível liberar.'), ok ? '' : 'erro');
+    }
+
+    // Recarrega o produto e refaz a janela, mostrando uma mensagem
+    async function reabrirProduto(id, texto, tipo = 'sucesso') {
+      const { ok, corpo } = await api('/produtos/' + id);
+      if (!ok) return;
+      abrirModal(corpo);
+      const msgModal = document.getElementById('msg-modal');
+      if (msgModal) {
+        msgModal.textContent = texto;
+        msgModal.className = 'msg ' + tipo;
+      }
+      carregarProdutos();
+    }
+
+    async function carregarHistoricoProduto(id) {
+      const lista = document.getElementById('historico-produto');
+      if (!lista) return;
+
+      if (!TEM_ALGUM('relatorio_estoque', 'ajustar_estoque')) {
+        lista.textContent = 'Sem permissão para ver o histórico.';
+        return;
+      }
+
+      const { ok, corpo } = await api('/movimentacoes?produto_id=' + id);
       if (!ok) {
         lista.textContent = corpo.erro || 'Não foi possível carregar o histórico.';
         return;
@@ -494,11 +2317,10 @@
       const linhas = corpo.map((m) => `
         <tr>
           <td>${esc(new Date(m.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }))}</td>
-          <td>${esc(m.produto_descricao)}</td>
           <td>${esc(TIPOS[m.tipo] || m.tipo)}</td>
-          <td>${Number(m.quantidade).toLocaleString('pt-BR')}</td>
-          <td>${Number(m.saldo_anterior).toLocaleString('pt-BR')}</td>
-          <td>${Number(m.saldo_posterior).toLocaleString('pt-BR')}</td>
+          <td>${numeroBR(m.quantidade)}</td>
+          <td>${numeroBR(m.saldo_anterior)}</td>
+          <td>${numeroBR(m.saldo_posterior)}</td>
           <td>${esc(m.motivo)}</td>
           <td>${esc(m.usuario)}</td>
         </tr>`).join('');
@@ -506,98 +2328,371 @@
       lista.innerHTML = `
         <table>
           <thead>
-            <tr><th>Data</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Antes</th><th>Depois</th><th>Motivo</th><th>Usuário</th></tr>
+            <tr><th>Data</th><th>Tipo</th><th>Quantidade</th><th>Antes</th><th>Depois</th><th>Motivo</th><th>Usuário</th></tr>
           </thead>
           <tbody>${linhas}</tbody>
         </table>`;
     }
 
-    document.getElementById('form-estoque').addEventListener('submit', async (event) => {
+    // ---------- Planilha de produtos: baixar, modelo e importar ----------
+
+    async function baixarPlanilha(modelo) {
+      const resposta = await fetch(API + '/planilha/exportar' + (modelo ? '?modelo=1' : ''), {
+        headers: { Authorization: 'Bearer ' + token },
+      });
+      if (!resposta.ok) {
+        const corpo = await resposta.json().catch(() => ({}));
+        return mostrarMsgProdutos(corpo.erro || 'Não foi possível gerar a planilha.', 'erro');
+      }
+      const blob = await resposta.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = modelo ? 'Modelo_produtos.xlsx' : 'Produtos.xlsx';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Janela de confirmação. Resolve com o botão clicado e com a caixa "aplicar a todos".
+    function mostrarCaixa(html) {
+      return new Promise((resolve) => {
+        const fundo = document.createElement('div');
+        fundo.className = 'modal-fundo';
+        fundo.innerHTML = `<div class="modal" style="max-width: 580px;">${html}</div>`;
+        document.body.appendChild(fundo);
+
+        fundo.addEventListener('click', (event) => {
+          const resposta = event.target.dataset.resposta;
+          if (!resposta) return;
+          const aplicarTodos = Boolean(fundo.querySelector('#aplicar-todos')?.checked);
+          fundo.remove();
+          resolve({ resposta, aplicarTodos });
+        });
+      });
+    }
+
+    async function importarPlanilha(arquivo) {
+      mostrarMsgProdutos('Lendo a planilha...');
+
+      const formData = new FormData();
+      formData.append('planilha', arquivo);
+      const { ok, corpo } = await apiForm('/planilha/importar/analisar', 'POST', formData);
+      if (!ok) return mostrarMsgProdutos(corpo.erro || 'Não foi possível ler a planilha.', 'erro');
+
+      const itens = corpo.itens;
+      const repetidos = itens.filter((i) => i.status === 'existe');
+
+      // Pergunta, produto a produto, se deve atualizar os que já existem
+      let decidirTodos = null;
+      for (let k = 0; k < repetidos.length; k++) {
+        const item = repetidos[k];
+        if (decidirTodos !== null) {
+          item.acao = decidirTodos;
+          continue;
+        }
+
+        const restantes = repetidos.length - k - 1;
+        const lista = item.alteracoes
+          .map((a) => `<li>${esc(a.campo)}: ${esc(a.de)} → <strong>${esc(a.para)}</strong></li>`)
+          .join('');
+
+        const { resposta, aplicarTodos } = await mostrarCaixa(`
+          <h2>Produto já cadastrado</h2>
+          <p><strong>${esc(item.descricao_atual)}</strong> (${esc(item.identificador)}) já existe no sistema.</p>
+          <p class="ajuda">Mudanças encontradas na planilha:</p>
+          <ul>${lista}</ul>
+          <p>Deseja atualizar este produto?</p>
+          ${restantes > 0
+            ? `<label class="marca"><input type="checkbox" id="aplicar-todos"> Fazer o mesmo para os demais ${restantes} produto(s) repetido(s)</label>`
+            : ''}
+          <div class="acoes">
+            <button type="button" class="btn" data-resposta="sim">Sim, atualizar</button>
+            <button type="button" class="btn-pequeno escuro" data-resposta="nao">Não atualizar</button>
+            <button type="button" class="btn-pequeno escuro" data-resposta="cancelar">Cancelar importação</button>
+          </div>`);
+
+        if (resposta === 'cancelar') return mostrarMsgProdutos('Importação cancelada. Nada foi gravado.');
+        item.acao = resposta === 'sim' ? 'atualizar' : 'ignorar';
+        if (aplicarTodos) decidirTodos = item.acao;
+      }
+
+      const novos = itens.filter((i) => i.status === 'novo');
+      const aAtualizar = repetidos.filter((i) => i.acao === 'atualizar');
+      const aIgnorar = repetidos.filter((i) => i.acao === 'ignorar');
+      const erros = itens.filter((i) => i.status === 'erro');
+
+      const resumo = await mostrarCaixa(`
+        <h2>Confirmar importação</h2>
+        <ul>
+          <li>Produtos novos a criar: <strong>${novos.length}</strong></li>
+          <li>Produtos a atualizar: <strong>${aAtualizar.length}</strong></li>
+          <li>Repetidos que não serão atualizados: <strong>${aIgnorar.length}</strong></li>
+          <li>Sem alteração: <strong>${corpo.iguais}</strong></li>
+          <li>Linhas com erro (não serão gravadas): <strong>${erros.length}</strong></li>
+        </ul>
+        ${erros.length
+          ? `<details><summary>Ver erros</summary><ul>${erros.map((e) => `<li>Linha ${esc(e.linha)} (${esc(e.identificador || 'sem identificação')}): ${esc(e.motivo)}</li>`).join('')}</ul></details>`
+          : ''}
+        <p class="ajuda">A importação não altera o estoque.</p>
+        <div class="acoes">
+          <button type="button" class="btn" data-resposta="confirmar">Confirmar importação</button>
+          <button type="button" class="btn-pequeno escuro" data-resposta="cancelar">Cancelar</button>
+        </div>`);
+
+      if (resumo.resposta !== 'confirmar') return mostrarMsgProdutos('Importação cancelada. Nada foi gravado.');
+
+      const payload = [
+        ...novos.map((i) => ({ acao: 'criar', dados: i.dados })),
+        ...aAtualizar.map((i) => ({ acao: 'atualizar', id: i.id, dados: i.dados })),
+      ];
+      if (payload.length === 0) return mostrarMsgProdutos('Nenhum produto para gravar.');
+
+      const gravacao = await api('/planilha/importar/aplicar', {
+        method: 'POST',
+        body: JSON.stringify({ itens: payload }),
+      });
+      if (!gravacao.ok) return mostrarMsgProdutos(gravacao.corpo.erro || 'Não foi possível importar.', 'erro');
+
+      const resultado = gravacao.corpo;
+      const avisoErros = resultado.erros.length ? ` ${resultado.erros.length} linha(s) não gravada(s).` : '';
+      mostrarMsgProdutos(resultado.mensagem + avisoErros, resultado.erros.length ? 'erro' : 'sucesso');
+      carregarProdutos();
+    }
+
+    document.getElementById('btn-baixar-planilha').addEventListener('click', () => baixarPlanilha(false));
+    document.getElementById('btn-baixar-modelo').addEventListener('click', () => baixarPlanilha(true));
+    document.getElementById('btn-importar-planilha').addEventListener('click', () => {
+      document.getElementById('arquivo-planilha').click();
+    });
+    document.getElementById('arquivo-planilha').addEventListener('change', (event) => {
+      const arquivo = event.target.files[0];
+      event.target.value = '';
+      if (arquivo) importarPlanilha(arquivo);
+    });
+
+    // ---------- Usuários (somente admin) ----------
+
+    function mostrarMsgUsuarios(texto, tipo = '') {
+      const msg = document.getElementById('msg-usuarios');
+      msg.textContent = texto;
+      msg.className = 'msg ' + tipo;
+    }
+
+    function fecharEditor() {
+      editor = null;
+      document.getElementById('editor').classList.add('oculto');
+      document.getElementById('msg-editor').textContent = '';
+    }
+
+    async function carregarUsuarios() {
+      const lista = document.getElementById('lista-usuarios');
+      // Contas do site: clientes que criaram login (podem virar funcionários)
+      const ehClientes = subUsuarios === 'contas';
+      document.getElementById('sub-titulo').textContent = subUsuarios === 'clientes'
+        ? 'Clientes'
+        : subUsuarios === 'contas' ? 'Contas do site' : 'Funcionários';
+      fecharEditor();
+      if (subUsuarios === 'clientes') return carregarClientesEm(lista);
+      lista.textContent = 'Carregando...';
+
+      const perfil = ehClientes ? 'cliente' : 'funcionario';
+      const { ok, corpo } = await api('/usuarios?perfil=' + perfil);
+
+      if (!ok) {
+        lista.textContent = corpo.erro || 'Não foi possível carregar os usuários.';
+        return;
+      }
+
+      listaUsuarios = corpo;
+
+      if (corpo.length === 0) {
+        lista.textContent = ehClientes
+          ? 'Nenhum cliente cadastrado ainda.'
+          : 'Nenhum funcionário ainda. Promova um cliente pela aba Clientes.';
+        return;
+      }
+
+      const linhas = corpo.map((u) => {
+        if (ehClientes) {
+          return `
+            <tr>
+              <td>${esc(u.nome)}</td>
+              <td>${esc(u.email)}</td>
+              <td>${esc(u.documento)}</td>
+              <td><button class="btn-pequeno" data-acao="promover" data-id="${u.id}">Tornar funcionário</button></td>
+            </tr>`;
+        }
+        return `
+          <tr>
+            <td>${esc(u.nome)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(cargoNome(u.cargo))}</td>
+            <td>${u.ativo ? 'Ativo' : 'Inativo'}</td>
+            <td>
+              <div class="acoes-linha">
+                <button class="btn-pequeno" data-acao="editar" data-id="${u.id}">Editar acesso</button>
+                <button class="btn-pequeno escuro" data-acao="ativo" data-id="${u.id}">${u.ativo ? 'Desativar' : 'Ativar'}</button>
+                <button class="btn-pequeno escuro" data-acao="link" data-id="${u.id}">Enviar link de senha</button>
+                <button class="btn-pequeno escuro" data-acao="senha" data-id="${u.id}">Definir senha</button>
+                <button class="btn-pequeno escuro" data-acao="voltar" data-id="${u.id}">Voltar a cliente</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+
+      lista.innerHTML = ehClientes
+        ? `<table><thead><tr><th>Nome</th><th>E-mail</th><th>CPF/CNPJ</th><th>Ação</th></tr></thead><tbody>${linhas}</tbody></table>`
+        : `<table><thead><tr><th>Nome</th><th>E-mail</th><th>Cargo</th><th>Status</th><th>Ações</th></tr></thead><tbody>${linhas}</tbody></table>`;
+    }
+
+    function desenharPermissoes(marcadas) {
+      const box = document.getElementById('ed-permissoes');
+      box.innerHTML = CATALOGO.permissoes.map((p) => `
+        <label>
+          <input type="checkbox" value="${p.chave}" ${marcadas.includes(p.chave) ? 'checked' : ''}>
+          ${esc(p.nome)}
+        </label>`).join('');
+    }
+
+    function abrirEditor(tipo, u) {
+      editor = { tipo, id: u.id };
+
+      document.getElementById('editor-titulo').textContent =
+        (tipo === 'promover' ? 'Tornar funcionário: ' : 'Acesso de: ') + u.nome;
+
+      const select = document.getElementById('ed-cargo');
+      select.innerHTML = Object.entries(CATALOGO.cargos)
+        .map(([chave, c]) => `<option value="${chave}">${esc(c.nome)}</option>`).join('');
+
+      const cargo = u.cargo && CATALOGO.cargos[u.cargo] ? u.cargo : 'vendedor';
+      select.value = cargo;
+
+      const marcadas = tipo === 'editar' ? (u.permissoes || []) : CATALOGO.cargos[cargo].permissoes;
+      desenharPermissoes(marcadas);
+
+      document.getElementById('msg-editor').textContent = '';
+      document.getElementById('editor').classList.remove('oculto');
+      document.getElementById('editor').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Trocar o cargo carrega as permissões padrão dele
+    document.getElementById('ed-cargo').addEventListener('change', (event) => {
+      desenharPermissoes(CATALOGO.cargos[event.target.value].permissoes);
+    });
+
+    document.getElementById('ed-cancelar').addEventListener('click', fecharEditor);
+
+    document.getElementById('form-editor').addEventListener('submit', async (event) => {
       event.preventDefault();
-      const msg = document.getElementById('msg-estoque');
-      msg.textContent = 'Registrando...';
+      if (!editor) return;
+
+      const marcadas = [...document.querySelectorAll('#ed-permissoes input:checked')].map((i) => i.value);
+      const promovendo = editor.tipo === 'promover';
+      const caminho = promovendo ? `/usuarios/${editor.id}/promover` : `/usuarios/${editor.id}/acesso`;
+      const msg = document.getElementById('msg-editor');
+      msg.textContent = 'Salvando...';
       msg.className = 'msg';
 
-      const { ok, corpo } = await api('/estoque/movimentar', {
-        method: 'POST',
-        body: JSON.stringify({
-          produto_id: document.getElementById('e-produto').value,
-          tipo: document.getElementById('e-tipo').value,
-          quantidade: document.getElementById('e-quantidade').value,
-          motivo: document.getElementById('e-motivo').value,
-        }),
+      const { ok, corpo } = await api(caminho, {
+        method: promovendo ? 'POST' : 'PUT',
+        body: JSON.stringify({ cargo: document.getElementById('ed-cargo').value, permissoes: marcadas }),
       });
 
       if (!ok) {
-        msg.textContent = corpo.erro || 'Não foi possível registrar.';
+        msg.textContent = corpo.erro || 'Não foi possível salvar.';
         msg.className = 'msg erro';
         return;
       }
 
-      event.target.reset();
-      msg.textContent = `${corpo.mensagem} Saldo atual: ${corpo.saldo}`;
-      msg.className = 'msg sucesso';
-      carregarEstoque();
+      mostrarMsgUsuarios(corpo.mensagem, 'sucesso');
+      carregarUsuarios();
     });
 
-    // Botão Excluir na lista de saldos: pede o motivo antes de excluir
-    document.getElementById('lista-estoque').addEventListener('click', async (event) => {
-      const botao = event.target.closest('[data-excluir]');
+    // Abas Clientes / Funcionários
+    document.querySelectorAll('.aba-interna').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        subUsuarios = botao.dataset.sub;
+        document.querySelectorAll('.aba-interna').forEach((b) => b.classList.toggle('ativa', b === botao));
+        mostrarMsgUsuarios('');
+        carregarUsuarios();
+      });
+    });
+
+    // Ações dos botões da lista
+    document.getElementById('lista-usuarios').addEventListener('click', async (event) => {
+      const botao = event.target.closest('[data-acao]');
       if (!botao) return;
 
-      const id = botao.dataset.excluir;
-      const nome = botao.dataset.nome;
-      const msg = document.getElementById('msg-estoque');
-      const motivo = prompt(`Motivo para excluir "${nome}":`);
+      const u = listaUsuarios.find((x) => String(x.id) === botao.dataset.id);
+      if (!u) return;
 
-      if (!motivo || !motivo.trim()) {
-        msg.textContent = 'Exclusão cancelada: é preciso informar o motivo.';
-        msg.className = 'msg erro';
-        return;
+      const acao = botao.dataset.acao;
+      mostrarMsgUsuarios('');
+
+      if (acao === 'promover' || acao === 'editar') {
+        return abrirEditor(acao === 'promover' ? 'promover' : 'editar', u);
       }
 
-      const { ok, corpo } = await api(`/produtos/${id}/excluir`, {
-        method: 'POST',
-        body: JSON.stringify({ motivo }),
-      });
+      let resultado;
+      if (acao === 'ativo') {
+        resultado = await api(`/usuarios/${u.id}/ativo`, { method: 'PUT', body: JSON.stringify({ ativo: !u.ativo }) });
+      } else if (acao === 'link') {
+        resultado = await api(`/usuarios/${u.id}/enviar-link-senha`, { method: 'POST' });
+      } else if (acao === 'senha') {
+        const senha = prompt(`Nova senha para ${u.nome} (mínimo 6 caracteres):`);
+        if (!senha) return;
+        resultado = await api(`/usuarios/${u.id}/senha`, { method: 'PUT', body: JSON.stringify({ senha }) });
+      } else if (acao === 'voltar') {
+        if (!confirm(`Voltar ${u.nome} para cliente? Ele perde o cargo e as permissões.`)) return;
+        resultado = await api(`/usuarios/${u.id}/voltar-cliente`, { method: 'POST' });
+      }
 
-      msg.textContent = ok ? corpo.mensagem : (corpo.erro || 'Não foi possível excluir.');
-      msg.className = ok ? 'msg sucesso' : 'msg erro';
-      carregarEstoque();
+      if (!resultado) return;
+      mostrarMsgUsuarios(resultado.ok ? resultado.corpo.mensagem : (resultado.corpo.erro || 'Não foi possível concluir.'), resultado.ok ? 'sucesso' : 'erro');
+      carregarUsuarios();
     });
 
     // ---------- Painel ----------
 
-    function montar(usuario) {
-      const perfil = usuario.perfil;
-      perfilAtual = perfil;
+    function montar(u) {
+      usuario = u;
+      PERMS = new Set(u.permissoes || []);
 
-      document.getElementById('saudacao').textContent = `Olá, ${usuario.nome.split(' ')[0]}!`;
-      document.getElementById('nome-usuario').textContent = `${usuario.nome} (${perfil})`;
+      const rotulo = u.perfil === 'admin' ? 'administrador' : u.perfil === 'funcionario' ? 'funcionário' : 'cliente';
+      document.getElementById('saudacao').textContent = `Olá, ${u.nome.split(' ')[0]}!`;
+      document.getElementById('nome-usuario').textContent = `${u.nome} (${rotulo})`;
 
-      // Campo de custo só aparece para o admin
-      document.getElementById('campo-custo').classList.toggle('oculto', perfil !== 'admin');
+      // Mostra os formulários só para quem tem a permissão
+      document.getElementById('caixa-cadastro-cliente').classList.toggle('oculto', !TEM('criar_cliente'));
+      document.getElementById('btn-novo-produto').classList.toggle('oculto', !TEM('cadastrar_produto'));
+      document.getElementById('btn-baixar-planilha').classList.toggle('oculto', !TEM_ALGUM('relatorio_estoque', 'cadastrar_produto', 'ajustar_precos', 'ajustar_estoque'));
+      document.getElementById('btn-baixar-modelo').classList.toggle('oculto', !TEM('cadastrar_produto'));
+      document.getElementById('btn-importar-planilha').classList.toggle('oculto', !TEM('cadastrar_produto'));
+      document.getElementById('btn-historico-mov').classList.toggle('oculto', !TEM_ALGUM('relatorio_estoque', 'ajustar_estoque'));
+      configurarRelatorios();
+      atualizarBotoesProdutos();
 
+      const itens = u.perfil === 'cliente' ? MENU_CLIENTE : MENU_FUNCIONARIO.filter((i) => !i.ver || i.ver());
       const menu = document.getElementById('menu');
-      MENUS[perfil].forEach((item, i) => {
+      itens.forEach((item, i) => {
         const link = document.createElement('a');
-        link.textContent = item;
+        link.textContent = item.nome;
         if (i === 0) link.classList.add('ativo');
 
         link.addEventListener('click', () => {
           menu.querySelectorAll('a').forEach((a) => a.classList.remove('ativo'));
           link.classList.add('ativo');
-          if (item === 'Clientes') mostrarSecao('clientes');
-          else if (item.startsWith('Produtos')) mostrarSecao('produtos');
-          else if (item === 'Estoque') mostrarSecao('estoque');
-          else mostrarSecao('inicio');
+          mostrarSecao(item.secao);
         });
 
         menu.appendChild(link);
       });
 
+      const chaveCards = u.perfil === 'admin' ? 'admin' : u.perfil === 'funcionario' ? 'funcionario' : 'cliente';
       const cards = document.getElementById('cards');
-      CARDS[perfil].forEach((titulo) => {
+      CARDS[chaveCards].forEach((titulo) => {
         const card = document.createElement('div');
         card.className = 'card';
         card.innerHTML = `<h3>${esc(titulo)}</h3><p class="valor">—</p><small>Em breve</small>`;
@@ -610,9 +2705,10 @@
     if (!token) {
       sair();
     } else {
-      api('/eu').then(({ ok, corpo }) => {
-        if (!ok) return sair();
-        montar(corpo);
+      Promise.all([api('/permissoes'), api('/eu')]).then(([catalogo, eu]) => {
+        if (!eu.ok) return sair();
+        if (catalogo.ok) CATALOGO = catalogo.corpo;
+        montar(eu.corpo);
       });
     }
   </script>

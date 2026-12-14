@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acesso | Celeiro de Magé Atacadão</title>
   <link rel="stylesheet" href="css/login.css">
+  <style>
+    .link-esqueci { display: block; text-align: center; margin-top: 12px; color: #E30613; font-weight: bold; font-size: 14px; }
+    .oculto { display: none !important; }
+  </style>
 </head>
 <body class="login-page">
   <main class="login-box">
@@ -23,6 +27,15 @@
       <input type="password" id="senha" required autocomplete="current-password">
 
       <button type="submit" class="btn">Entrar</button>
+      <a href="#" id="link-esqueci" class="link-esqueci">Esqueci a senha</a>
+    </form>
+
+    <form id="form-esqueci" class="form oculto">
+      <label for="email-esqueci">E-mail da sua conta</label>
+      <input type="email" id="email-esqueci" required autocomplete="email">
+
+      <button type="submit" class="btn">Enviar link</button>
+      <a href="#" id="link-voltar" class="link-esqueci">Voltar para Entrar</a>
     </form>
 
     <form id="form-cadastrar" class="form oculto">

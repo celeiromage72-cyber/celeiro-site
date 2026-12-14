@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova senha | Celeiro de Magé Atacadão</title>
+  <link rel="stylesheet" href="css/login.css">
+  <style>
+    .link-esqueci { display: block; text-align: center; margin-top: 12px; color: #E30613; font-weight: bold; font-size: 14px; }
+    .oculto { display: none !important; }
+  </style>
+</head>
+<body class="login-page">
+  <main class="login-box">
+    <img src="img/logo.png" alt="Celeiro de Magé Atacadão" class="logo">
+
+    <form id="form-redefinir" class="form">
+      <label for="nova">Nova senha (mínimo 6 caracteres)</label>
+      <input type="password" id="nova" required minlength="6" autocomplete="new-password">
+
+      <label for="confirma">Repita a nova senha</label>
+      <input type="password" id="confirma" required minlength="6" autocomplete="new-password">
+
+      <button type="submit" class="btn">Salvar nova senha</button>
+      <a href="login.html" class="link-esqueci">Voltar para o login</a>
+    </form>
+
+    <p id="mensagem" class="mensagem"></p>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+    const token = new URLSearchParams(window.location.search).get('token');
+    const form = document.getElementById('form-redefinir');
+    const mensagem = document.getElementById('mensagem');
+
+    function mostrar(texto, tipo = '') {
+      mensagem.textContent = texto;
+      mensagem.className = 'mensagem ' + tipo;
+    }
+
+    // Esconde só os campos e o botão. O link "Voltar para o login" continua visível.
+    function esconderCampos() {
+      form.querySelectorAll('label, input, button').forEach((el) => el.classList.add('oculto'));
+    }
+
+    if (!token) {
+      esconderCampos();
+      mostrar('Link inválido. Peça um novo na tela de login.', 'erro');
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const nova = document.getElementById('nova').value;
+      const confirma = document.getElementById('confirma').value;
+
+      if (nova !== confirma) {
+        return mostrar('As senhas não são iguais.', 'erro');
+      }
+
+      mostrar('Salvando...');
+      try {
+        const resposta = await fetch(API + '/redefinir-senha', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, senha: nova }),
+        });
+        const corpo = await resposta.json();
+
+        if (!resposta.ok) return mostrar(corpo.erro, 'erro');
+
+        esconderCampos();
+        mostrar(corpo.mensagem, 'sucesso');
+      } catch {
+        mostrar('Não foi possível conectar ao servidor.', 'erro');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -2,6 +2,7 @@ const API = 'http://localhost:3000/api';
 const mensagem = document.getElementById('mensagem');
 const abas = document.querySelectorAll('.aba');
 const formEntrar = document.getElementById('form-entrar');
+const formEsqueci = document.getElementById('form-esqueci');
 const formCadastrar = document.getElementById('form-cadastrar');
 
 function mostrar(texto, tipo = '') {
@@ -19,16 +20,29 @@ async function enviar(caminho, dados) {
   return { ok: resposta.ok, corpo };
 }
 
+function mostrarFormulario(nome) {
+  formEntrar.classList.toggle('oculto', nome !== 'entrar');
+  formEsqueci.classList.toggle('oculto', nome !== 'esqueci');
+  formCadastrar.classList.toggle('oculto', nome !== 'cadastrar');
+  abas.forEach((a) => a.classList.toggle('ativa', a.dataset.aba === nome));
+  mostrar('');
+}
+
 // Troca entre as abas Entrar e Criar conta
 abas.forEach((aba) => {
-  aba.addEventListener('click', () => {
-    abas.forEach((a) => a.classList.remove('ativa'));
-    aba.classList.add('ativa');
-    const entrar = aba.dataset.aba === 'entrar';
-    formEntrar.classList.toggle('oculto', !entrar);
-    formCadastrar.classList.toggle('oculto', entrar);
-    mostrar('');
-  });
+  aba.addEventListener('click', () => mostrarFormulario(aba.dataset.aba));
+});
+
+// Link "Esqueci a senha", logo abaixo do botão Entrar
+document.getElementById('link-esqueci').addEventListener('click', (event) => {
+  event.preventDefault();
+  document.getElementById('email-esqueci').value = document.getElementById('email').value;
+  mostrarFormulario('esqueci');
+});
+
+document.getElementById('link-voltar').addEventListener('click', (event) => {
+  event.preventDefault();
+  mostrarFormulario('entrar');
 });
 
 formEntrar.addEventListener('submit', async (event) => {
@@ -50,6 +64,24 @@ formEntrar.addEventListener('submit', async (event) => {
   }
 });
 
+formEsqueci.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  mostrar('Enviando...');
+
+  try {
+    const { ok, corpo } = await enviar('/esqueci-senha', {
+      email: document.getElementById('email-esqueci').value,
+    });
+
+    if (!ok) return mostrar(corpo.erro || 'Não foi possível enviar o link.', 'erro');
+
+    formEsqueci.reset();
+    mostrar(corpo.mensagem, 'sucesso');
+  } catch {
+    mostrar('Não foi possível conectar ao servidor.', 'erro');
+  }
+});
+
 formCadastrar.addEventListener('submit', async (event) => {
   event.preventDefault();
   mostrar('Criando conta...');
@@ -65,7 +97,7 @@ formCadastrar.addEventListener('submit', async (event) => {
     if (!ok) return mostrar(corpo.erro, 'erro');
 
     formCadastrar.reset();
-    document.querySelector('[data-aba="entrar"]').click();
+    mostrarFormulario('entrar');
     mostrar(corpo.mensagem, 'sucesso');
   } catch {
     mostrar('Não foi possível conectar ao servidor.', 'erro');
